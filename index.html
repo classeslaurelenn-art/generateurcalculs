@@ -1,0 +1,2852 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6f53d9">
+<title>GénérateurCalculs.fr — Calculs posés et calcul mental</title>
+<style>
+:root{
+  --bg:#f6f7fb;--panel:#fff;--ink:#17203a;--muted:#737c93;
+  --purple:#6f53d9;--purple-soft:#eee9ff;--green:#2d9a69;--green-soft:#e8f7ef;
+  --line:#e2e6ef;--carry:#777;--shadow:0 12px 32px rgba(35,44,73,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}
+header{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:13px;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px;background:#fff;box-shadow:var(--shadow)}
+.logo span{display:flex;align-items:center;justify-content:center;border-radius:5px;color:#fff;font-weight:900}
+.logo span:nth-child(1){background:#36b77b}.logo span:nth-child(2){background:#69b8ee}.logo span:nth-child(3){background:#ee7087}.logo span:nth-child(4){background:#efb65b}
+h1{font-size:21px;margin:0}.subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+.domain{font-weight:900;color:var(--purple);background:var(--purple-soft);padding:9px 14px;border-radius:999px}
+.app{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 72px)}
+aside{background:#fff;border-right:1px solid var(--line);padding:20px;overflow:auto}
+.section{margin-bottom:22px}.section-title{font-size:12px;text-transform:uppercase;color:var(--purple);font-weight:900;letter-spacing:.05em;margin-bottom:11px}
+.operation-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.op-choice{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px;font-weight:900;cursor:pointer}
+.op-choice.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.field{margin-bottom:13px}
+label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+select,input[type="number"]{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;margin:9px 0}.check input{accent-color:var(--purple)}
+.style-grid{display:grid;gap:8px}
+.style-option{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.style-option.active{border-color:var(--purple);background:#faf8ff;color:var(--purple);font-weight:800}
+.primary{width:100%;border:0;border-radius:11px;padding:13px;background:var(--purple);color:#fff;font-weight:900;cursor:pointer}
+.secondary{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;font-weight:800;cursor:pointer;margin-top:8px}
+main{padding:20px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.tabs,.actions{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-weight:800;cursor:pointer}
+.btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn.pdf{background:var(--purple);color:#fff;border-color:var(--purple)}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-height:720px}
+.sheet.hidden{display:none}
+.sheet-tag{width:max-content;margin:0 auto 8px;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:900}
+.student .sheet-tag{background:var(--purple-soft);color:var(--purple)}
+.correction .sheet-tag{background:var(--green-soft);color:#16724b}
+.sheet h2{text-align:center;margin:0 0 22px;font-size:20px}
+.name-line{display:flex;justify-content:space-between;gap:20px;font-size:13px;margin-bottom:25px}
+.exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 34px}
+.exercise{min-height:215px;border-bottom:1px dashed var(--line);padding:0 8px 24px;position:relative}
+.badge{width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-bottom:12px}
+.student .badge{background:var(--purple-soft);color:var(--purple)}
+.correction .badge{background:var(--green-soft);color:#16724b}
+.regen{position:absolute;right:8px;top:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 8px;cursor:pointer}
+.operation{width:max-content;margin:auto}
+.math-grid{--cell:36px;display:grid;grid-template-columns:25px repeat(var(--cols),var(--cell));grid-auto-rows:35px;align-items:center;justify-items:center;font-family:"Courier New",monospace;font-size:28px}
+.sign{font-weight:700}
+.annotation-slot{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:15px;color:var(--carry);font-weight:800}
+.carry-circle{min-width:25px;height:25px;padding:0 5px;border:1.6px solid #999;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f5f5f5}
+.carry-red{color:#c84f60}
+.rule{grid-column:1/-1;width:100%;border-top:2px solid #20283d;align-self:start}
+.answer-space{grid-column:2/-1;width:82%;border-bottom:2px dotted #9ca4b8;height:27px}
+.result-cell{font-weight:700}
+.digit-cell{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.top-borrow-one{
+  position:absolute;left:-2px;bottom:-7px;font-size:12px;font-weight:900;color:#666;
+}
+.bottom-plus-one{
+  position:absolute;left:-9px;bottom:-7px;font-size:10px;font-weight:900;color:#666;white-space:nowrap;
+}
+.annotation-red .top-borrow-one,.annotation-red .bottom-plus-one{color:#c84f60}
+.annotation-gray .top-borrow-one,.annotation-gray .bottom-plus-one{color:#777}
+.annotation-circle .top-borrow-one,.annotation-circle .bottom-plus-one{
+  border:1px solid #999;background:#f5f5f5;border-radius:999px;line-height:15px;height:16px;
+  min-width:16px;padding:0 2px;display:flex;align-items:center;justify-content:center;
+}
+.annotation-circle .bottom-plus-one{min-width:24px}
+.help{font-size:12px;line-height:1.45;color:var(--muted);background:#f8f9fc;border:1px solid var(--line);padding:9px 10px;border-radius:10px;margin-top:10px}
+
+.mult-layout{
+  display:grid;
+  grid-template-columns:max-content max-content;
+  gap:12px;
+  align-items:start;
+  width:max-content;
+}
+.mult-grid{
+  --cell:36px;
+  display:grid;
+  grid-template-columns:25px repeat(var(--cols),var(--cell));
+  grid-auto-rows:35px;
+  align-items:center;
+  justify-items:center;
+  font-family:"Courier New",monospace;
+  font-size:28px;
+}
+.mult-cell{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.mult-carry{
+  position:absolute;left:-1px;bottom:-7px;font-size:12px;font-weight:900;color:#777;
+}
+.mult-carry.circle{
+  border:1px solid #999;background:#f5f5f5;border-radius:999px;
+  min-width:16px;height:16px;padding:0 2px;display:flex;align-items:center;justify-content:center;
+}
+.mult-carry.red{color:#c84f60}
+.mult-carry.circle.orange{background:#fde7d6;border-color:#efaa76;color:#9a5327}
+.mult-carry.circle.lavender{background:#eee7fb;border-color:#b8a2e1;color:#674a9e}
+.mult-carry.circle.gray{background:#f0f1f3;border-color:#aeb3bc;color:#5f6670}
+.mult-rule{grid-column:1/-1;width:100%;border-top:2px solid #20283d;align-self:start}
+.right-carries{
+  display:grid;
+  gap:7px;
+  padding-top:1px;
+  min-width:54px;
+}
+.right-carry-row{
+  min-height:28px;
+  display:flex;
+  gap:5px;
+  align-items:center;
+  justify-content:flex-start;
+}
+.right-carry{
+  min-width:24px;height:24px;padding:0 4px;border:1.6px solid #1ea85c;
+  color:#118543;background:#f4fff8;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;font-family:Arial,sans-serif;
+}
+.right-carry.plain{border:0;background:transparent;color:#777}
+.right-carry.red{border-color:#c84f60;color:#c84f60;background:#fff6f7}
+.addition-carry-cell{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;color:#1a9a55;
+}
+.addition-carry-cell .circle{
+  min-width:20px;height:20px;padding:0 3px;
+  border:1.4px solid #1ea85c;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#f4fff8;
+}
+.addition-carry-cell .plain{color:#777}
+.addition-carry-cell .red{color:#c84f60}
+
+.division-layout{
+  min-width:310px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:15px;
+}
+.french-division{
+  --dw:42px;
+  display:grid;
+  grid-template-columns:auto 22px auto;
+  align-items:start;
+  font-family:"Courier New",monospace;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.division-left{
+  min-width:150px;
+  padding:3px 12px 0 0;
+}
+.division-dividend{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(var(--digits),var(--dw));
+  justify-content:end;
+  font-size:30px;
+  line-height:1;
+  min-height:48px;
+  padding-top:10px;
+}
+.division-dividend span{
+  width:var(--dw);
+  text-align:center;
+}
+.division-hat{
+  position:absolute;
+  top:0;
+  height:13px;
+  border-top:3px solid var(--green);
+  border-radius:50% 50% 0 0;
+}
+.division-hat::before,
+.division-hat::after{
+  content:"";
+  position:absolute;
+  top:-3px;
+  width:12px;
+  height:10px;
+  border-top:3px solid var(--green);
+}
+.division-hat::before{
+  left:-1px;
+  border-left:3px solid var(--green);
+  border-radius:10px 0 0 0;
+}
+.division-hat::after{
+  right:-1px;
+  border-right:3px solid var(--green);
+  border-radius:0 10px 0 0;
+}
+.division-work{
+  margin-top:7px;
+  display:grid;
+  grid-auto-rows:36px;
+  align-items:center;
+}
+.division-step{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(var(--digits),var(--dw));
+  justify-content:end;
+  font-size:27px;
+  line-height:1;
+}
+.division-step .minus{
+  position:absolute;
+  left:-4px;
+  top:1px;
+  font-family:Arial,sans-serif;
+  font-weight:700;
+}
+.division-step.subtraction{
+  border-bottom:2px solid var(--ink);
+  padding-bottom:5px;
+  width:calc(var(--digits) * var(--dw));
+  justify-self:end;
+}
+.division-step .cell{
+  text-align:center;
+}
+.division-step .brought{
+  position:relative;
+}
+.division-step .brought::before{
+  content:"↓";
+  position:absolute;
+  top:-27px;
+  left:50%;
+  transform:translateX(-50%);
+  font-family:Arial,sans-serif;
+  font-size:20px;
+  color:var(--green);
+}
+.division-bar{
+  width:0;
+  min-height:205px;
+  border-left:2px solid var(--ink);
+  align-self:stretch;
+}
+.division-right{
+  min-width:92px;
+  padding-left:10px;
+}
+.division-divisor{
+  font-size:30px;
+  line-height:1;
+  min-height:42px;
+  padding:2px 8px 8px;
+  border-bottom:2px solid var(--ink);
+  text-align:center;
+}
+.division-quotient{
+  font-size:30px;
+  line-height:1;
+  padding:10px 8px 0;
+  text-align:center;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.division-placeholder{
+  min-width:70px;
+  min-height:34px;
+  border-bottom:2px dotted #b7bfce;
+}
+.division-check{
+  font-family:"Courier New",monospace;
+  font-size:18px;
+  font-weight:700;
+  padding:8px 13px;
+  border-radius:10px;
+  background:var(--green-soft);
+  color:#167148;
+}
+
+.quotient-decimal-dividend{
+  position:relative;
+}
+.quotient-decimal-dividend .decimal-marker{
+  position:absolute;
+  top:8px;
+  width:12px;
+  text-align:center;
+  color:var(--green);
+  font-weight:900;
+  transform:translateX(-6px);
+}
+.quotient-decimal-note{
+  max-width:290px;
+  white-space:normal;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+
+.quotient-decimal-note,.euclidean-equation{
+  margin-top:10px;
+  padding:8px 12px;
+  border-radius:10px;
+  background:#f4f0ff;
+  color:#5738ad;
+  font-family:"Courier New",monospace;
+  font-size:14px;
+  font-weight:800;
+  text-align:center;
+}
+.division-note{
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+}
+
+.decimal-layout{
+  min-width:285px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+.decimal-operation{
+  display:grid;
+  grid-template-columns:30px auto;
+  font-family:"Courier New",monospace;
+  font-variant-numeric:tabular-nums;
+  font-size:29px;
+  line-height:1.25;
+}
+.decimal-number{
+  min-width:170px;
+  text-align:right;
+  letter-spacing:3px;
+  white-space:pre;
+}
+.decimal-sign{
+  text-align:center;
+  font-weight:800;
+}
+.decimal-rule{
+  grid-column:1 / -1;
+  height:2px;
+  background:var(--ink);
+  margin:2px 0 5px;
+}
+.decimal-answer-space{
+  min-width:170px;
+  height:34px;
+  border-bottom:2px dotted #b7bfce;
+}
+
+.decimal-carry-stack{
+  min-width:170px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:1px;
+  margin-bottom:-2px;
+}
+.decimal-carry-line,.decimal-digit-line{
+  display:flex;
+  justify-content:flex-end;
+  align-items:flex-end;
+  min-height:18px;
+  letter-spacing:0;
+}
+.decimal-char{
+  width:21px;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.decimal-char.comma{width:13px;font-weight:900;color:#11182a}
+.decimal-carry-token{
+  min-width:15px;height:15px;padding:0 2px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:Arial,sans-serif;font-size:10px;font-weight:900;color:#777;
+}
+.decimal-carry-token.circle{border:1px solid #999;background:#f5f5f5;border-radius:999px}
+.decimal-carry-token.orange{background:#fde7d6;border-color:#efaa76;color:#9a5327}
+.decimal-carry-token.lavender{background:#eee7fb;border-color:#b8a2e1;color:#674a9e}
+.decimal-carry-token.gray{background:#f0f1f3;border-color:#aeb3bc;color:#5f6670}
+.decimal-carry-token.red{color:#c84f60}
+.decimal-partial{font-size:25px;color:#444b5a}
+
+.decimal-method{
+  padding:7px 12px;
+  border-radius:10px;
+  background:var(--green-soft);
+  color:#167148;
+  font-size:13px;
+  font-weight:750;
+  text-align:center;
+}
+.decimal-comma{
+  color:var(--ink);
+  font-weight:inherit;
+}
+
+.decimal-division-layout{
+  min-width:330px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.decimal-transform{
+  padding:8px 12px;
+  border-radius:10px;
+  background:#f2f6ff;
+  color:#41506a;
+  font-size:13px;
+  font-weight:750;
+  text-align:center;
+}
+.decimal-division-main{
+  display:grid;
+  grid-template-columns:auto 22px auto;
+  align-items:start;
+  font-family:"Courier New",monospace;
+  font-variant-numeric:tabular-nums;
+}
+.decimal-dividend-zone{
+  min-width:190px;
+  padding:4px 12px 0 0;
+}
+.decimal-dividend-top{
+  display:grid;
+  grid-template-columns:repeat(var(--chars),30px);
+  justify-content:end;
+  font-size:29px;
+  min-height:42px;
+}
+.decimal-dividend-top .decimal-cell,
+.decimal-work-row .decimal-cell{
+  width:30px;
+  text-align:center;
+}
+.decimal-work{
+  margin-top:7px;
+  display:grid;
+  grid-auto-rows:36px;
+  align-items:center;
+  font-size:24px;
+}
+.decimal-work-row{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(var(--chars),30px);
+  justify-content:end;
+  min-width:190px;
+  padding-bottom:4px;
+}
+.decimal-work-row.sub{
+  border-bottom:2px solid var(--ink);
+}
+.decimal-work-row .minus{
+  position:absolute;
+  left:-3px;
+  top:1px;
+  font-family:Arial,sans-serif;
+  font-weight:800;
+}
+.decimal-work-row .decimal-comma,
+.decimal-dividend-top .decimal-comma{
+  color:var(--ink);
+  font-weight:inherit;
+}
+.decimal-division-bar{
+  width:2px;
+  min-height:205px;
+  background:var(--ink);
+}
+.decimal-divisor-zone{
+  min-width:115px;
+  padding-left:10px;
+}
+.decimal-divisor-top{
+  font-size:29px;
+  text-align:center;
+  border-bottom:2px solid var(--ink);
+  padding:2px 8px 8px;
+}
+.decimal-quotient{
+  font-size:29px;
+  font-weight:850;
+  text-align:center;
+  padding-top:10px;
+  letter-spacing:2px;
+}
+.decimal-division-check{
+  padding:8px 12px;
+  border-radius:10px;
+  background:var(--green-soft);
+  color:#167148;
+  font-family:"Courier New",monospace;
+  font-size:15px;
+  font-weight:800;
+  text-align:center;
+}
+.division-options{
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:11px;
+  margin-top:12px;
+}
+
+@media(max-width:980px){.app{grid-template-columns:270px 1fr}.exercise-grid{grid-template-columns:1fr}}
+@media(max-width:720px){header{padding:0 14px}.domain{display:none}.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:12px}}
+
+.added-decimal-zero{color:#a277e8!important;font-weight:850}
+.quotient-decimal-dividend{position:relative}
+.quotient-decimal-dividend .decimal-marker{
+  position:absolute;top:4px;width:12px;text-align:center;color:var(--green);
+  font-weight:900;transform:translateX(-6px)
+}
+
+/* Correctifs divisions v1.1 */
+.division-divisor,.decimal-divisor-top{position:relative}
+.division-divisor::before,.decimal-divisor-top::before{
+  content:"";
+  position:absolute;
+  left:-22px;
+  bottom:-2px;
+  width:22px;
+  border-bottom:2px solid var(--ink);
+}
+.student .added-decimal-zero{visibility:hidden!important}
+.student .division-dividend .added-decimal-zero::before{display:none!important}
+.correction .added-decimal-zero{color:var(--green)!important}
+
+
+/* Virgules des nombres décimaux : noires et alignées avec les chiffres */
+.quotient-decimal-dividend .decimal-marker{
+  top:10px!important;
+  color:var(--ink)!important;
+  font-weight:400!important;
+  line-height:1!important;
+}
+.decimal-dividend-top .decimal-comma,
+.decimal-work-row .decimal-comma,
+.decimal-divisor-top .decimal-comma{color:var(--ink)!important;font-weight:inherit!important}
+
+.decimal-arithmetic{
+  --dc:34px;
+  display:grid;
+  grid-template-columns:26px repeat(var(--cols),var(--dc));
+  grid-auto-rows:35px;
+  align-items:center;
+  justify-items:center;
+  width:max-content;
+  font-family:"Courier New",monospace;
+  font-size:27px;
+}
+.decimal-arithmetic .da-cell{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.decimal-arithmetic .da-comma{color:var(--ink);font-weight:inherit;align-items:flex-end;padding-bottom:2px}
+.decimal-arithmetic .da-rule{grid-column:1/-1;width:100%;border-top:2px solid var(--ink);align-self:start}
+.decimal-arithmetic .da-answer{grid-column:2/-1;width:88%;height:27px;border-bottom:2px dotted #9ca4b8}
+.decimal-arithmetic .da-result{font-weight:700}
+.decimal-arithmetic .da-carry-slot{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:14px;font-weight:900}
+.carry-pastel{min-width:23px;height:23px;padding:0 4px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.carry-pastel.orange{background:#fde7d6;border:1.6px solid #efaa76;color:#9a5327}
+.carry-pastel.lavender{background:#eee7fb;border:1.6px solid #b8a2e1;color:#674a9e}
+.carry-pastel.gray{background:#f0f1f3;border:1.6px solid #aeb3bc;color:#5f6670}
+
+@media print{
+  header,aside,.toolbar,.regen{display:none!important}
+  .app{display:block}.sheet{border:0;box-shadow:none;border-radius:0;min-height:0;padding:8mm}
+  main{padding:0}.sheet.hidden{display:none!important}
+  @page{size:A4;margin:9mm}
+}
+
+/* Interface professionnelle — v0.15 */
+:root{--purple:#7651d6;--purple-2:#946fe5;--purple-soft:#f2edff;--bg:#f7f5fb;--ink:#11182f;--line:#e7e3ef;--shadow:0 10px 28px rgba(47,35,82,.08)}
+body{background:linear-gradient(135deg,#faf9fc 0%,#f4f1fa 100%)}
+header{height:80px;padding:0 30px;box-shadow:0 2px 12px rgba(38,29,66,.05);position:sticky;top:0;z-index:30}
+.logo{box-shadow:none;border:2px solid var(--ink);border-radius:7px;width:39px;height:39px;padding:3px}
+.logo span{background:transparent!important;color:var(--ink);font-size:14px;border:1px solid var(--ink);border-radius:2px}
+h1{font-size:25px;letter-spacing:-.5px}.subtitle{font-size:13px;color:#333b52}
+.domain{display:none}
+.top-nav{display:flex;align-items:center;gap:34px;margin-left:auto;margin-right:30px}
+.nav-item{border:0;background:transparent;color:var(--ink);font-size:12px;display:grid;justify-items:center;gap:5px;cursor:pointer;padding:7px 4px}
+.nav-icon{font-size:19px;line-height:1}
+.header-pdf{border:0;background:linear-gradient(135deg,var(--purple),var(--purple-2));color:#fff;border-radius:10px;padding:13px 20px;font-weight:850;box-shadow:0 7px 18px rgba(118,81,214,.24);cursor:pointer}
+.app{grid-template-columns:370px minmax(0,1fr);gap:14px;padding:14px;min-height:calc(100vh - 80px)}
+aside{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(255,255,255,.93);box-shadow:var(--shadow);max-height:calc(100vh - 108px);position:sticky;top:94px}
+.module-card{padding:15px;border-radius:13px;background:linear-gradient(135deg,#f7f2ff,#fbf8ff);display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.module-symbol{width:52px;height:52px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--purple-2));color:white;font-size:31px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 7px 16px rgba(118,81,214,.22)}
+.module-name{font-size:18px;font-weight:900;color:#4d2ba8}.module-description{font-size:12px;line-height:1.35;margin-top:3px}
+.back-modules{border:0;background:transparent;color:var(--purple);font-weight:800;padding:5px 2px 14px;cursor:pointer}
+.section{border:1px solid #ece8f2;border-radius:12px;padding:13px;margin-bottom:12px;background:#fff}
+.section-title{font-size:13px;letter-spacing:0;color:var(--purple);margin-bottom:13px}
+.operation-choice{grid-template-columns:repeat(2,1fr)}
+.op-choice{padding:9px 7px;border-radius:8px;font-size:12px}
+.field{margin-bottom:11px}label{font-size:12px}select,input[type="number"]{padding:8px 9px;border-radius:8px;font-size:12px}
+.primary{position:sticky;bottom:0;background:linear-gradient(135deg,var(--purple),var(--purple-2));box-shadow:0 7px 18px rgba(118,81,214,.24)}
+.secondary{display:none}
+main{padding:0;min-width:0}
+.preview-shell{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;min-height:calc(100vh - 108px)}
+.toolbar{height:66px;padding:0 18px;margin:0;border-bottom:1px solid var(--line);background:#fff}
+.preview-title{font-weight:900;font-size:14px;letter-spacing:.02em}
+.btn{padding:9px 14px;border-radius:8px;font-size:12px}.tabs{margin-left:auto}.actions{display:none}
+.sheet{border:0;border-radius:0;box-shadow:none;padding:23px;min-height:calc(100vh - 175px)}
+.sheet-tag{display:none}.sheet h2{text-align:left;font-size:17px;margin-bottom:17px}.name-line{background:#fbfaff;border:1px solid var(--line);padding:10px 12px;border-radius:8px}
+.exercise-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 20px}.exercise{min-height:230px;padding:0 6px 20px}.badge{width:24px;height:24px;background:white!important;border:1.5px solid var(--purple);color:var(--purple)!important;font-size:12px}.regen{opacity:0;transition:.2s}.exercise:hover .regen{opacity:1}
+.sheet-footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:11px 16px;color:var(--purple);font-size:12px;background:#fbf9ff}
+@media(max-width:1180px){.top-nav{display:none}.app{grid-template-columns:320px 1fr}.exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){header{height:auto;padding:12px 14px}.header-pdf{padding:10px 12px}.app{grid-template-columns:1fr;padding:8px}aside{position:static;max-height:none}.preview-shell{min-height:auto}.exercise-grid{grid-template-columns:1fr}}
+
+.added-decimal-zero{color:#a277e8!important;font-weight:850}
+.quotient-decimal-dividend{position:relative}
+.quotient-decimal-dividend .decimal-marker{
+  position:absolute;top:4px;width:12px;text-align:center;color:var(--green);
+  font-weight:900;transform:translateX(-6px)
+}
+
+
+/* ===== Accueil V3 ===== */
+.home-page{min-height:calc(100vh - 72px);padding:54px 24px 28px;background:
+ radial-gradient(circle at 0 18%,rgba(248,208,220,.42) 0 90px,transparent 91px),
+ radial-gradient(circle at 100% 14%,rgba(218,239,215,.46) 0 105px,transparent 106px),
+ linear-gradient(180deg,#fffdfb 0%,#fff 70%,#fff9f8 100%);position:relative;overflow:hidden}
+.home-page.hidden{display:none}
+.home-inner{max-width:1080px;margin:0 auto}
+.home-hero{text-align:center;margin-bottom:38px}
+.home-kicker{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #eee8ef;border-radius:999px;padding:7px 13px;color:#7b7382;font-size:13px;font-weight:800;box-shadow:0 8px 24px rgba(50,45,65,.05)}
+.home-hero h2{font-size:44px;line-height:1.12;margin:17px 0 13px;color:#3d4554;letter-spacing:-.025em}
+.brand-gradient{background:linear-gradient(90deg,#e89db5,#ae8bd8,#76bfe8,#edc85d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-hero p{margin:0 auto;color:#697181;font-size:18px;line-height:1.55;max-width:760px}
+.universe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.universe-card{position:relative;display:grid;grid-template-columns:130px 1fr;align-items:center;min-height:230px;padding:28px;border-radius:23px;background:rgba(255,255,255,.84);border:2px solid var(--card-border);box-shadow:0 14px 36px rgba(55,56,75,.075);cursor:pointer;text-align:left;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;overflow:hidden}
+.universe-card:hover{transform:translateY(-5px);box-shadow:0 20px 44px rgba(55,56,75,.12)}
+.universe-card:focus-visible{outline:4px solid rgba(111,83,217,.16);outline-offset:3px}
+.universe-icon{width:105px;height:105px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card-soft);color:var(--card-strong);font-size:44px;font-weight:900;line-height:1}
+.universe-copy h3{font-size:28px;margin:0 0 10px;color:var(--card-strong)}
+.universe-copy p{margin:0;color:#555e6e;line-height:1.55;font-size:16px;max-width:390px}
+.universe-arrow{position:absolute;right:20px;bottom:18px;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card-soft);color:#334052;font-size:27px;font-weight:900;transition:transform .2s ease}
+.universe-card:hover .universe-arrow{transform:translateX(4px)}
+.card-sprinkles{position:absolute;left:24px;top:20px;color:var(--card-border);font-size:21px;letter-spacing:3px;transform:rotate(-20deg)}
+.universe-calculs{--card-border:#cdb2ec;--card-soft:#eadcf8;--card-strong:#8e6fc4}
+.universe-nombres{--card-border:#a9dcc5;--card-soft:#d8f1e4;--card-strong:#55af87}
+.universe-mental{--card-border:#f1d170;--card-soft:#fcebb1;--card-strong:#d6a720}
+.universe-problemes{--card-border:#a9d5f3;--card-soft:#d9edfb;--card-strong:#69afe0}
+.home-footer{text-align:center;margin-top:42px;color:#6f7785;font-size:13px;line-height:1.8}
+.home-footer strong{color:#525b69}
+.coming-soon{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#343b49;color:#fff;padding:12px 18px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.coming-soon.show{opacity:1;transform:translate(-50%,0)}
+.app.hidden{display:none}
+body.home-active .header-pdf{display:none}
+body.home-active .nav-item:first-child{color:var(--purple);background:var(--purple-soft)}
+@media(max-width:780px){.home-page{padding:35px 16px 24px}.home-hero h2{font-size:34px}.home-hero p{font-size:16px}.universe-grid{grid-template-columns:1fr}.universe-card{grid-template-columns:92px 1fr;min-height:190px;padding:22px}.universe-icon{width:76px;height:76px;font-size:34px}.universe-copy h3{font-size:24px}}
+@media(max-width:520px){.universe-card{grid-template-columns:1fr;padding:24px;gap:14px}.universe-icon{width:70px;height:70px}.universe-arrow{width:42px;height:42px}.home-hero h2{font-size:30px}}
+
+@media print{.home-page,.top-nav,.header-pdf,.preview-title,.sheet-footer{display:none!important}.preview-shell{border:0;box-shadow:none}.sheet{padding:0}.exercise-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Export PDF fiable — divisions */
+.print-page{display:contents}
+@media print{
+  html,body{background:#fff!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .operation{width:100%;max-width:100%;margin:0 auto}
+  .division-layout{min-width:0;width:100%;gap:7px;break-inside:avoid;page-break-inside:avoid}
+  .french-division{max-width:100%;grid-template-columns:minmax(0,1fr) 0 auto}
+  .division-left{min-width:0;padding-right:7px}
+  .division-right{min-width:66px;padding-left:7px}
+  .division-bar{width:0!important;background:none!important;border-left:1.8px solid #11182f!important;align-self:stretch}
+  .division-divisor{border-bottom:1.8px solid #11182f!important}
+
+  /* Fiche élève : aucune potence ne dépasse de la colonne. */
+  body.mode-division .student .french-division,
+  body.mode-decimalDivision .student .french-division,
+  body.mode-quotientDecimal .student .french-division,
+  body.mode-euclideanDivision .student .french-division{--dw:31px}
+  body.mode-division .student .division-dividend,
+  body.mode-decimalDivision .student .division-dividend,
+  body.mode-quotientDecimal .student .division-dividend,
+  body.mode-euclideanDivision .student .division-dividend,
+  body.mode-division .student .division-divisor,
+  body.mode-decimalDivision .student .division-divisor,
+  body.mode-quotientDecimal .student .division-divisor,
+  body.mode-euclideanDivision .student .division-divisor{font-size:24px}
+
+  /* Divisions longues : 4 exercices complets par page, jamais de page vide. */
+  body.mode-decimalDivision .student .exercise-grid,
+  body.mode-decimalDivision .correction .exercise-grid,
+  body.mode-quotientDecimal .student .exercise-grid,
+  body.mode-quotientDecimal .correction .exercise-grid{display:block!important}
+
+  body.mode-decimalDivision .print-page,
+  body.mode-quotientDecimal .print-page{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto auto;
+    align-content:start;
+    gap:5mm 7mm;
+    width:100%;
+    margin:0;
+    padding:0;
+    break-inside:avoid-page;
+    page-break-inside:avoid;
+  }
+  body.mode-decimalDivision .print-page:not(:last-child),
+  body.mode-quotientDecimal .print-page:not(:last-child){
+    break-after:page;
+    page-break-after:always;
+  }
+  body.mode-decimalDivision .print-page:last-child,
+  body.mode-quotientDecimal .print-page:last-child{
+    break-after:auto;
+    page-break-after:auto;
+  }
+
+  body.mode-decimalDivision .student .exercise,
+  body.mode-decimalDivision .correction .exercise,
+  body.mode-quotientDecimal .student .exercise,
+  body.mode-quotientDecimal .correction .exercise{
+    min-height:0!important;
+    height:auto!important;
+    overflow:visible!important;
+    break-inside:avoid-page;
+    page-break-inside:avoid;
+  }
+
+  body.mode-quotientDecimal .correction .exercise{
+    min-height:0;
+    height:auto;
+    padding:0 2mm 3mm;
+    overflow:visible!important;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  body.mode-quotientDecimal .correction .french-division{--dw:27px}
+  body.mode-quotientDecimal .correction .division-dividend{font-size:20px;min-height:33px;padding-top:7px}
+  body.mode-quotientDecimal .correction .division-dividend span{width:var(--dw)}
+  body.mode-quotientDecimal .correction .division-work{grid-auto-rows:24px;margin-top:3px}
+  body.mode-quotientDecimal .correction .division-step{font-size:18px}
+  body.mode-quotientDecimal .correction .division-step .minus{font-size:17px}
+  body.mode-quotientDecimal .correction .division-step .brought::before{top:-19px;font-size:14px}
+  body.mode-quotientDecimal .correction .division-step.subtraction{padding-bottom:3px;border-bottom-width:1.5px}
+  body.mode-quotientDecimal .correction .division-right{min-width:62px;padding-left:5px}
+  body.mode-quotientDecimal .correction .division-divisor,
+  body.mode-quotientDecimal .correction .division-quotient{font-size:20px}
+  body.mode-quotientDecimal .correction .division-divisor{min-height:30px;padding:1px 5px 5px}
+  body.mode-quotientDecimal .correction .division-quotient{padding:6px 4px 0;letter-spacing:1px}
+  body.mode-quotientDecimal .correction .quotient-decimal-note{
+    max-width:100%;margin-top:4px;padding:4px 6px;font-size:9px;line-height:1.25;overflow:visible
+  }
+  body.mode-quotientDecimal .correction .badge{margin-bottom:3px}
+}
+
+
+/* Fiche mixte */
+.mixed-choice{grid-column:1/-1;background:linear-gradient(135deg,#f4efff,#fff8ef);border-color:#cdb8ef!important;color:#6746ad}
+.mixed-fields{border:1px solid #e8e1f3;border-radius:11px;padding:11px;background:#fcfaff;margin-bottom:12px}
+.mixed-actions{display:flex;gap:7px;margin-bottom:10px}
+.mixed-actions button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px;font-size:11px;font-weight:800;cursor:pointer}
+.mixed-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mixed-grid label{display:flex;align-items:center;gap:6px;margin:0;padding:7px 8px;border:1px solid #ece7f3;border-radius:8px;background:#fff;font-size:11px;font-weight:750}
+.mixed-grid input{accent-color:var(--purple)}
+.mixed-warning{margin-top:8px;color:#a33b4f;font-size:11px;font-weight:800}
+.exercise-type{width:max-content;margin:0 auto 7px;padding:3px 8px;border-radius:999px;background:#f2edff;color:#6746ad;font-size:10px;font-weight:900;letter-spacing:.02em}
+body.mode-mixed .exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mode-mixed .exercise{min-height:255px}
+@media print{
+ body.mode-mixed .exercise-grid{display:block!important}
+ body.mode-mixed .print-page{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:5mm 7mm;break-after:page;page-break-after:always}
+ body.mode-mixed .print-page:last-child{break-after:auto;page-break-after:auto}
+ body.mode-mixed .exercise{min-height:0!important;height:auto!important;break-inside:avoid!important;page-break-inside:avoid!important;padding:0 2mm 3mm}
+ body.mode-mixed .exercise-type{font-size:8px;margin-bottom:2mm}
+ body.mode-mixed .french-division{--dw:24px!important;grid-template-columns:minmax(0,1fr) 0 76px!important;width:100%!important}
+ body.mode-mixed .division-dividend{font-size:19px!important;min-height:32px!important;padding-top:7px!important}
+ body.mode-mixed .division-work{grid-auto-rows:23px!important;margin-top:3px!important}
+ body.mode-mixed .division-step{font-size:17px!important}
+ body.mode-mixed .division-right{min-width:76px!important;width:76px!important;padding-left:4px!important}
+ body.mode-mixed .division-divisor,body.mode-mixed .division-quotient{font-size:18px!important;white-space:nowrap!important}
+ body.mode-mixed .division-bar{min-height:145px!important}
+ body.mode-mixed .quotient-decimal-note,body.mode-mixed .euclidean-equation,body.mode-mixed .division-check{font-size:8px!important;padding:3px 5px!important;margin-top:3px!important}
+}
+
+
+/* ===== Univers Nombres : Lire / écrire ===== */
+.numbers-app{--numbers:#5798c8;--numbers-soft:#eaf5fc}
+.numbers-app aside{border-right-color:#dbeaf3}
+.numbers-app .section-title{color:var(--numbers)}
+.numbers-app .module-card{background:linear-gradient(135deg,#eef8fe,#fff)}
+.numbers-app .module-symbol{background:var(--numbers-soft);color:#327aa9}
+.numbers-app .op-choice.active,.numbers-app .primary,.numbers-app .btn.active,.numbers-app .btn.pdf{background:var(--numbers);border-color:var(--numbers);color:#fff}
+.numbers-app input[type="checkbox"]{accent-color:var(--numbers)}
+.level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.level-choice{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 5px;font-weight:850;cursor:pointer}
+.level-choice.active{background:var(--numbers-soft);border-color:#8dc2e3;color:#286f9c}
+.number-range{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.number-summary{font-size:12px;line-height:1.45;color:#587188;background:#f4f9fc;border:1px solid #dbeaf3;padding:9px 10px;border-radius:10px;margin-top:9px}
+.numbers-app .sheet{padding:36px 46px}
+.numbers-app .sheet h2{color:#327aa9;margin-bottom:12px}
+.numbers-app .sheet-tag{background:var(--numbers-soft);color:#286f9c}
+.number-general-instruction{margin:16px 0 20px;padding:10px 13px;border-left:4px solid #8dc2e3;background:#f5fbfe;border-radius:0 9px 9px 0;color:#385e76;font-size:13px;font-weight:750;line-height:1.45}
+.numbers-app .exercise-grid{display:block}
+.number-print-page{display:block}
+.number-exercise{position:relative;padding:0 4px 14px 42px;margin:0 0 13px;border-bottom:1px solid #e6edf2;min-height:0}
+.number-exercise:last-child{border-bottom:0}
+.number-exercise .badge{position:absolute;left:0;top:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--numbers-soft);color:#286f9c;font-size:13px;font-weight:900}
+.number-prompt{font-size:12px;color:#687f8f;font-weight:850;margin:0 0 5px}
+.number-given-digits{font-size:24px;font-weight:900;letter-spacing:.03em;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.number-given-words{font-size:16px;font-weight:800;line-height:1.35;margin:0 0 7px}
+.number-answer-lines{display:grid;gap:7px;width:100%}
+.number-answer-line{border-bottom:1.5px solid #75818a;height:18px;width:100%}
+.number-answer{font-size:15px;font-weight:800;line-height:1.35;padding:6px 9px;border-radius:7px;background:#f7fbfe;color:#245f84}
+.number-answer.digits{font-size:21px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+@media print{
+  body.numbers-active header,body.numbers-active #homePage,body.numbers-active #generatorApp,body.numbers-active #comingSoon,body.numbers-active #numbersApp aside,body.numbers-active #numbersApp .toolbar{display:none!important}
+  body.numbers-active #numbersApp{display:block!important;min-height:0!important}
+  body.numbers-active #numbersApp main{padding:0!important;margin:0!important}
+  body.numbers-active #numbersApp .sheet{box-shadow:none!important;border:0!important;border-radius:0!important;padding:9mm 13mm!important;min-height:0!important;width:auto!important;max-width:none!important}
+  body.numbers-active #numbersApp .sheet.hidden{display:none!important}
+  body.numbers-active #numbersApp .sheet h2{font-size:20px!important;margin:0 0 3mm!important}
+  body.numbers-active #numbersApp .sheet-tag{font-size:9px!important;margin-bottom:2mm!important}
+  body.numbers-active #numbersApp .name-line{font-size:11px!important;margin-bottom:3mm!important}
+  body.numbers-active #numbersApp .number-general-instruction{font-size:10px!important;margin:2.5mm 0 4mm!important;padding:2.2mm 3mm!important}
+  body.numbers-active #numbersApp .exercise-grid,body.numbers-active #numbersApp .number-print-page{display:block!important}
+  body.numbers-active #numbersApp .number-exercise{padding:0 0 2.2mm 10mm!important;margin:0 0 2.2mm!important;min-height:0!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  body.numbers-active #numbersApp .number-exercise .badge{width:7mm!important;height:7mm!important;font-size:9px!important}
+  body.numbers-active #numbersApp .number-prompt{font-size:9px!important;margin-bottom:1mm!important}
+  body.numbers-active #numbersApp .number-given-digits{font-size:17px!important;margin:0 0 1mm!important}
+  body.numbers-active #numbersApp .number-given-words{font-size:12px!important;line-height:1.25!important;margin:0 0 1.2mm!important}
+  body.numbers-active #numbersApp .number-answer-lines{gap:1.5mm!important}
+  body.numbers-active #numbersApp .number-answer-line{height:4.5mm!important;border-bottom:1px solid #59636b!important}
+  body.numbers-active #numbersApp .number-answer{font-size:11px!important;padding:1.3mm 2mm!important}
+  body.numbers-active #numbersApp .number-answer.digits{font-size:15px!important}
+}
+
+</style>
+
+<style id="pdf-fix-v33">
+@media print {
+  /* Le premier groupe doit rester avec le titre et la ligne Nom/Date.
+     Ne pas déplacer tout le groupe sur une nouvelle page. */
+  body.mode-decimalDivision .print-page,
+  body.mode-quotientDecimal .print-page {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  body.mode-decimalDivision .print-page:first-child,
+  body.mode-quotientDecimal .print-page:first-child {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+
+  /* Chaque exercice reste indivisible, mais le conteneur de quatre peut
+     commencer immédiatement sous l'en-tête de la première page. */
+  body.mode-decimalDivision .exercise,
+  body.mode-quotientDecimal .exercise {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    overflow: visible !important;
+  }
+
+  /* Les résultats placés à droite de la potence doivent toujours entrer
+     entièrement dans leur colonne, y compris les quotients décimaux. */
+  body.mode-decimalDivision .correction .french-division,
+  body.mode-quotientDecimal .correction .french-division {
+    --dw: 24px !important;
+    grid-template-columns: minmax(0,1fr) 0 82px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.mode-decimalDivision .correction .division-left,
+  body.mode-quotientDecimal .correction .division-left {
+    min-width: 0 !important;
+    padding-right: 4px !important;
+  }
+
+  body.mode-decimalDivision .correction .division-right,
+  body.mode-quotientDecimal .correction .division-right {
+    width: 82px !important;
+    min-width: 82px !important;
+    padding-left: 4px !important;
+    overflow: visible !important;
+  }
+
+  body.mode-decimalDivision .correction .division-divisor,
+  body.mode-quotientDecimal .correction .division-divisor,
+  body.mode-decimalDivision .correction .division-quotient,
+  body.mode-quotientDecimal .correction .division-quotient {
+    font-size: 18px !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  body.mode-decimalDivision .correction .division-quotient,
+  body.mode-quotientDecimal .correction .division-quotient {
+    padding-left: 2px !important;
+    padding-right: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Évite qu'une hauteur minimale de la barre verticale force une page vide. */
+  body.mode-quotientDecimal .student .division-bar {
+    min-height: 82mm !important;
+  }
+
+  /* 4 exercices par page pour 8 exercices : deux pages, sans page résiduelle. */
+  body.mode-decimalDivision .print-page:not(:last-child),
+  body.mode-quotientDecimal .print-page:not(:last-child) {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+}
+</style>
+
+
+<style id="direction-artistique-v4">
+:root{--da-mint:#dff2ec;--da-blue:#dceef8;--da-lav:#eee7fa;--da-yellow:#f9edbd;--da-peach:#f9dfcf;--da-pink:#f7dce6;--da-ink:#2f343d}
+body{color:var(--da-ink)}
+.universe-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:940px;margin:0 auto}
+.module-status{display:inline-flex;margin-top:12px;padding:5px 9px;border-radius:999px;background:#fff7d7;color:#9a7613;font-size:11px;font-weight:900;border:1px solid #f2dda0}
+.worksheet-title{position:relative;max-width:560px;margin:0 auto 22px;padding:10px 52px;border:1.5px solid #b9ddd4;background:linear-gradient(180deg,#effaf7,#e8f6f2);border-radius:3px;text-align:center;box-shadow:0 2px 0 rgba(80,140,126,.08)}
+.worksheet-title h2,.sheet .worksheet-title h2{margin:0!important;text-align:center!important;font-size:22px!important;letter-spacing:.02em;font-weight:650;color:#252c31}
+.correction-ribbon{position:absolute;right:-15px;top:50%;transform:translateY(-50%);padding:5px 9px;background:#ee91aa;color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em;box-shadow:0 3px 8px rgba(181,84,112,.18)}
+.name-line{background:transparent!important;border:0!important;border-radius:0!important;padding:0 2px 8px!important;margin-bottom:10px!important;color:#333;font-size:11px!important}
+.exercise{border-bottom:1px dotted #d9dde2}
+.badge{border:0!important}
+.exercise:nth-child(6n+1) .badge{background:var(--da-lav)!important;color:#765ca4!important}
+.exercise:nth-child(6n+2) .badge{background:var(--da-blue)!important;color:#4c85a7!important}
+.exercise:nth-child(6n+3) .badge{background:var(--da-mint)!important;color:#4c8c79!important}
+.exercise:nth-child(6n+4) .badge{background:var(--da-yellow)!important;color:#a4832a!important}
+.exercise:nth-child(6n+5) .badge{background:var(--da-peach)!important;color:#ae7251!important}
+.exercise:nth-child(6n) .badge{background:var(--da-pink)!important;color:#ad667c!important}
+.correction .exercise{border-radius:8px;padding-top:7px;background:linear-gradient(180deg,rgba(245,242,251,.36),rgba(255,255,255,0) 72%)}
+.sheet-footer{align-items:center!important;gap:12px;color:#70747c!important;background:#fff!important;border-top:0!important;font-size:10px!important}
+.footer-ops{display:flex;gap:3px}.footer-ops b{width:18px;height:18px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px}.footer-ops b:nth-child(1){background:#80cdb8}.footer-ops b:nth-child(2){background:#f39ab1}.footer-ops b:nth-child(3){background:#b59ade}.footer-ops b:nth-child(4){background:#e8bf59}.footer-dots{word-spacing:4px;color:#b8a1d9}.footer-dots::first-letter{color:#8fd2bd}
+@media print{
+ @page{size:A4 portrait;margin:9mm 10mm}
+ header,#generatorApp aside,#generatorApp .toolbar{display:none!important}
+ #generatorApp{display:block!important;padding:0!important}.preview-shell{min-height:0!important}
+ .sheet{padding:0!important;min-height:0!important}
+ .name-line{font-size:9px!important;margin-bottom:2mm!important}
+ .worksheet-title{max-width:118mm;margin:0 auto 5mm!important;padding:2.4mm 12mm!important}
+ .worksheet-title h2,.sheet .worksheet-title h2{font-size:16px!important}
+ .correction-ribbon{right:-4mm;font-size:7px;padding:1.2mm 2mm}
+ .exercise-grid{gap:6mm 7mm!important}
+ .badge{width:7mm!important;height:7mm!important;font-size:9px!important}
+ .sheet-footer{display:flex!important;padding:3mm 0 0!important;margin-top:2mm!important}
+ .footer-ops b{width:4.5mm;height:4.5mm;font-size:9px}
+}
+/* Options de personnalisation V4.3 */
+.custom-options{display:grid;gap:8px}.custom-options .check{margin:0}
+.option-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.option-row .field{margin:0}
+.model-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.model-actions button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px;font-weight:750;cursor:pointer}.model-actions button:hover{background:#faf8ff}
+.sheet.hide-name .name-line{display:none!important}.sheet.hide-title .worksheet-title{display:none!important}.sheet.hide-type .exercise-type{display:none!important}.sheet.hide-numbers .badge{display:none!important}.sheet.hide-numbers .exercise{padding-left:8px}.sheet.size-large .operation{transform:scale(1.08);transform-origin:center top}.sheet.size-xl .operation{transform:scale(1.18);transform-origin:center top}.sheet.spacing-airy .exercise-grid{gap:34px 26px}.sheet.columns-1 .exercise-grid{grid-template-columns:1fr!important}.sheet.columns-1 .exercise{min-height:145px}.sheet-footer.is-hidden{display:none!important}.exercise-type{font-size:11px;font-weight:750;color:#717680;text-align:center;margin:0 0 5px;min-height:14px}
+.palette-neutral .badge{background:#ededed!important;color:#555!important}.palette-neutral .worksheet-title{background:#f7f7f7;border-color:#cfcfcf}.palette-neutral .correction-ribbon{background:#777}.palette-soft .worksheet-title{background:linear-gradient(180deg,#fff7e8,#fffdf7);border-color:#ead7ae}.palette-soft .correction-ribbon{background:#e3a26f}
+@media print{.sheet.size-large .operation{transform:scale(1.04)}.sheet.size-xl .operation{transform:scale(1.09)}.sheet.columns-1 .exercise{min-height:31mm}.exercise-type{font-size:8px;margin-bottom:1mm}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><span>+</span><span>−</span><span>×</span><span>÷</span></div>
+    <div><h1>GenerateurCalculs.fr</h1><div class="subtitle">Calculs posés et calcul mental en quelques clics</div></div>
+  </div>
+  <nav class="top-nav" aria-label="Navigation principale">
+    <button id="homeNav" class="nav-item"><span class="nav-icon">⌂</span><span>Accueil</span></button>
+    <button class="nav-item"><span class="nav-icon">▱</span><span>Mes fiches</span></button>
+    <button class="nav-item"><span class="nav-icon">?</span><span>Aide</span></button>
+    <button class="nav-item"><span class="nav-icon">♧</span><span>Nouveautés</span></button>
+    <button class="nav-item"><span class="nav-icon">⚙</span><span>Paramètres</span></button>
+  </nav>
+  <button class="header-pdf" onclick="window.print()">⇩&nbsp; Exporter PDF</button>
+</header>
+
+
+<main id="homePage" class="home-page">
+  <div class="home-inner">
+    <section class="home-hero">
+      <div class="home-kicker">✦ Créé par une enseignante, pour les enseignants</div>
+      <h2>Bienvenue sur <span class="brand-gradient">GenerateurCalculs.fr</span> !</h2>
+      <p>Créez en quelques clics des fiches de calcul prêtes à l’emploi, personnalisables et adaptées à vos élèves.</p>
+    </section>
+
+    <section class="universe-grid" aria-label="Choisir un univers">
+      <button class="universe-card universe-calculs" data-universe="calculs">
+        <span class="card-sprinkles">///</span>
+        <span class="universe-icon" aria-hidden="true">＋<br>−</span>
+        <span class="universe-copy"><h3>Calculs posés</h3><p>Additions, soustractions, multiplications, divisions et toutes les techniques opératoires.</p></span>
+        <span class="universe-arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="universe-card universe-mental" data-universe="mental">
+        <span class="card-sprinkles">///</span>
+        <span class="universe-icon" aria-hidden="true">⚡</span>
+        <span class="universe-copy"><h3>Calcul mental</h3><p>Automatiser les stratégies de calcul, mémoriser et gagner en rapidité grâce à des exercices ciblés.</p><span class="module-status">Module en préparation</span></span>
+        <span class="universe-arrow" aria-hidden="true">→</span>
+      </button>
+    </section>
+
+    <footer class="home-footer">Créé avec ❤️ par une enseignante, pour les enseignants.<br><strong>© GenerateurCalculs.fr</strong></footer>
+  </div>
+</main>
+<div id="comingSoon" class="coming-soon" role="status">Ce module arrive bientôt ✨</div>
+
+<div id="generatorApp" class="app hidden">
+  <aside>
+    <button id="backModules" class="back-modules">← Retour aux modules</button>
+    <div class="module-card">
+      <div class="module-symbol">÷</div>
+      <div><div class="module-name" id="moduleName">Divisions</div><div class="module-description" id="moduleDescription">Choisissez précisément la compétence à travailler</div></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Type de calcul</div>
+      <div class="operation-choice" style="grid-template-columns:1fr 1fr">
+        <button id="additionChoice" class="op-choice">＋ Addition</button>
+        <button id="subtractionChoice" class="op-choice">− Soustraction</button>
+        <button id="decimalAdditionChoice" class="op-choice">＋ Addition décimale</button>
+        <button id="decimalSubtractionChoice" class="op-choice">− Soustraction décimale</button>
+        <button id="multiplicationChoice" class="op-choice">× Multiplication</button>
+        <button id="decimalMultiplicationChoice" class="op-choice">× Multiplication décimale</button>
+        <button id="divisionChoice" class="op-choice active">÷ Division posée</button>
+        <button id="decimalDivisionChoice" class="op-choice">🔢 Division décimale</button>
+        <button id="quotientDecimalChoice" class="op-choice">🎯 Quotient décimal</button>
+        <button id="euclideanDivisionChoice" class="op-choice">📐 Division euclidienne</button>
+        <button id="mixedChoice" class="op-choice mixed-choice">🧩 Fiche mixte</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Paramètres</div>
+      <div class="field" id="termsField">
+        <label for="terms">Nombre de nombres</label>
+        <select id="terms">
+          <option value="2">2 nombres</option><option value="3" selected>3 nombres</option>
+          <option value="4">4 nombres</option><option value="5">5 nombres</option>
+          <option value="6">6 nombres</option><option value="7">7 nombres</option>
+          <option value="8">8 nombres</option><option value="9">9 nombres</option><option value="10">10 nombres</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="digits">Nombre de chiffres</label>
+        <select id="digits">
+          <option value="2">2 chiffres</option><option value="3" selected>3 chiffres</option>
+          <option value="4">4 chiffres</option><option value="5">5 chiffres</option><option value="6">6 chiffres</option>
+        </select>
+      </div>
+      <div class="field" id="multiplierDigitsField" hidden>
+        <label for="multiplierDigits">Chiffres du multiplicateur</label>
+        <select id="multiplierDigits">
+          <option value="1">1 chiffre</option>
+          <option value="2" selected>2 chiffres</option>
+          <option value="3">3 chiffres</option>
+        </select>
+      </div>
+
+      <div id="decimalArithmeticFields" hidden>
+        <div class="field">
+          <label for="decimalArithmeticPlaces">Chiffres après la virgule</label>
+          <select id="decimalArithmeticPlaces">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+            <option value="3">3 chiffres</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="decimalArithmeticTerms">Nombre de nombres</label>
+          <select id="decimalArithmeticTerms">
+            <option value="2" selected>2 nombres</option>
+            <option value="3">3 nombres</option>
+            <option value="4">4 nombres</option>
+            <option value="5">5 nombres</option>
+          </select>
+        </div>
+      </div>
+
+
+      <div id="decimalDivisionFields" hidden>
+        <div class="field">
+          <label for="decimalDividendPlaces">Décimales du dividende</label>
+          <select id="decimalDividendPlaces">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+            <option value="3">3 chiffres</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="decimalDivisorType">Type de diviseur</label>
+          <select id="decimalDivisorType">
+            <option value="integer" selected>Nombre entier</option>
+            <option value="decimal">Nombre décimal</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="decimalDivisorDigits">Chiffres du diviseur</label>
+          <select id="decimalDivisorDigits">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+            <option value="3">3 chiffres</option>
+          </select>
+        </div>
+
+        <div class="field" id="decimalDivisorPlacesField" hidden>
+          <label for="decimalDivisorPlaces">Décimales du diviseur</label>
+          <select id="decimalDivisorPlaces">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="decimalQuotientPlaces">Décimales du quotient</label>
+          <select id="decimalQuotientPlaces">
+            <option value="1">1 chiffre</option>
+            <option value="2" selected>2 chiffres</option>
+            <option value="3">3 chiffres</option>
+          </select>
+        </div>
+
+        <div class="division-options">
+          <label class="check">
+            <input id="showDecimalDivisionTransform" type="checkbox" checked>
+            Montrer le déplacement de la virgule
+          </label>
+          <label class="check">
+            <input id="showDecimalDivisionCheck" type="checkbox" checked>
+            Afficher la vérification
+          </label>
+        </div>
+      </div>
+
+      <div id="decimalMultiplicationFields" hidden>
+        <div class="field">
+          <label for="decimalPlaces">Chiffres après la virgule</label>
+          <select id="decimalPlaces">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+            <option value="3">3 chiffres</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="decimalMultiplierDigits">Chiffres du nombre entier</label>
+          <select id="decimalMultiplierDigits">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+          </select>
+        </div>
+        <div class="division-options">
+          <label class="check">
+            <input id="showDecimalMethod" type="checkbox" checked>
+            Afficher l’étape sans virgule
+          </label>
+        </div>
+      </div>
+
+      <div id="divisionFields" hidden>
+        <div class="field">
+          <label for="divisorDigits">Chiffres du diviseur</label>
+          <select id="divisorDigits">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+          </select>
+        </div>
+        <div class="division-options">
+          <label class="check">
+            <input id="allowRemainder" type="checkbox" checked>
+            Autoriser un reste
+          </label>
+          <label class="check">
+            <input id="showDivisionCheck" type="checkbox" checked>
+            Afficher la vérification
+          </label>
+        </div>
+      </div>
+      <div id="quotientDecimalFields" hidden>
+        <div class="field">
+          <label for="quotientDivisorDigits">Chiffres du diviseur</label>
+          <select id="quotientDivisorDigits">
+            <option value="1" selected>1 chiffre</option>
+            <option value="2">2 chiffres</option>
+            <option value="3">3 chiffres</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="quotientDecimalPlaces">Décimales demandées</label>
+          <select id="quotientDecimalPlaces">
+            <option value="1">1 décimale</option>
+            <option value="2" selected>2 décimales</option>
+            <option value="3">3 décimales</option>
+          </select>
+        </div>
+        <div class="division-options">
+          <label class="check">
+            <input id="showAddedZeros" type="checkbox" checked>
+            Montrer les zéros ajoutés
+          </label>
+        </div>
+      </div>
+
+      <div id="euclideanFields" hidden>
+        <div class="field">
+          <label for="euclideanDivisorDigits">Chiffres du diviseur</label>
+          <select id="euclideanDivisorDigits">
+            <option value="1">1 chiffre</option>
+            <option value="2" selected>2 chiffres</option>
+            <option value="3">3 chiffres</option>
+          </select>
+        </div>
+        <div class="division-options">
+          <label class="check">
+            <input id="showEuclideanEquation" type="checkbox" checked>
+            Afficher l’égalité de vérification
+          </label>
+        </div>
+      </div>
+
+      <div id="mixedFields" class="mixed-fields" hidden>
+        <div class="section-title">Opérations à mélanger</div>
+        <div class="mixed-actions">
+          <button type="button" id="selectAllMixed">✓ Tout sélectionner</button>
+          <button type="button" id="clearAllMixed">Tout désélectionner</button>
+        </div>
+        <div class="mixed-grid">
+          <label><input type="checkbox" name="mixedOperation" value="addition" checked> Addition</label>
+          <label><input type="checkbox" name="mixedOperation" value="subtraction" checked> Soustraction</label>
+          <label><input type="checkbox" name="mixedOperation" value="decimalAddition"> Addition décimale</label>
+          <label><input type="checkbox" name="mixedOperation" value="decimalSubtraction"> Soustraction décimale</label>
+          <label><input type="checkbox" name="mixedOperation" value="multiplication" checked> Multiplication</label>
+          <label><input type="checkbox" name="mixedOperation" value="decimalMultiplication"> Multiplication décimale</label>
+          <label><input type="checkbox" name="mixedOperation" value="division"> Division posée</label>
+          <label><input type="checkbox" name="mixedOperation" value="decimalDivision"> Division décimale</label>
+          <label><input type="checkbox" name="mixedOperation" value="quotientDecimal"> Quotient décimal</label>
+          <label><input type="checkbox" name="mixedOperation" value="euclideanDivision" checked> Division euclidienne</label>
+        </div>
+        <div id="mixedWarning" class="mixed-warning" hidden>Choisissez au moins une opération.</div>
+      </div>
+
+      <div class="field">
+        <label for="count">Nombre d’exercices (8 maximum)</label>
+        <input id="count" type="number" min="2" max="8" value="8">
+      </div>
+      <label class="check"><input id="withCarry" type="checkbox" checked> <span id="carryLabel">générer des additions avec retenues</span></label>
+    </div>
+
+    <div class="section" id="appearanceSection">
+      <div class="section-title">🎨 Apparence de la fiche</div>
+      <div class="custom-options">
+        <label class="check"><input id="showTitle" type="checkbox" checked> Afficher le titre</label>
+        <label class="check"><input id="showOperationType" type="checkbox" checked> Afficher le type d’opération</label>
+        <label class="check"><input id="showFirstName" type="checkbox" checked> Afficher le prénom</label>
+        <label class="check"><input id="showDate" type="checkbox" checked> Afficher la date</label>
+        <label class="check"><input id="showExerciseNumbers" type="checkbox" checked> Afficher les numéros d’exercices</label>
+        <label class="check"><input id="showFooter" type="checkbox" checked> Afficher le pied de page et le logo</label>
+      </div>
+      <div class="option-row" style="margin-top:12px">
+        <div class="field"><label for="sheetColumns">Colonnes</label><select id="sheetColumns"><option value="2" selected>2 colonnes</option><option value="1">1 colonne</option></select></div>
+        <div class="field"><label for="sheetSize">Taille des calculs</label><select id="sheetSize"><option value="standard" selected>Standard</option><option value="large">Grande</option><option value="xl">XXL</option></select></div>
+      </div>
+      <div class="option-row" style="margin-top:8px">
+        <div class="field"><label for="sheetSpacing">Espacement</label><select id="sheetSpacing"><option value="normal" selected>Normal</option><option value="airy">Aéré</option></select></div>
+        <div class="field"><label for="sheetPalette">Palette</label><select id="sheetPalette"><option value="pastel" selected>Pastel</option><option value="neutral">Noir & gris</option><option value="soft">Couleurs douces</option></select></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="modelName">Modèle de réglages</label><input id="modelName" type="text" placeholder="Ex. CM1 – Entraînement"></div>
+      <div class="field"><label for="savedModels">Modèles enregistrés</label><select id="savedModels"><option value="">— Choisir un modèle —</option></select></div>
+      <div class="model-actions"><button type="button" id="saveModel">⭐ Enregistrer</button><button type="button" id="deleteModel">Supprimer</button></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title" id="styleTitle">Retenues du corrigé</div>
+      <div class="style-grid">
+        <label class="style-option active"><input type="radio" name="carryStyle" value="orange" checked> Entourées en orange pastel</label>
+        <label class="style-option"><input type="radio" name="carryStyle" value="lavender"> Entourées en lavande pastel</label>
+        <label class="style-option"><input type="radio" name="carryStyle" value="gray"> Grises</label>
+      </div>
+      <div id="subHelp" class="help" hidden>Méthode française par conservation des écarts : un petit 1 est ajouté au nombre du haut et un petit +1 au nombre du bas, dans la colonne située à gauche.</div>
+      <div id="multCarryPlacement" class="field" hidden style="margin-top:12px">
+        <label for="carryPlacement">Placement des retenues de multiplication</label>
+        <select id="carryPlacement">
+          <option value="right" selected>À droite, comme sur la photo</option>
+          <option value="above">Au-dessus du nombre</option>
+        </select>
+        <label class="check" style="margin-top:12px">
+          <input id="showAdditionCarries" type="checkbox" checked>
+          Afficher les retenues de l’addition finale
+        </label>
+      </div>
+      <div id="multHelp" class="help" hidden>Les retenues à droite correspondent aux multiplications. Les retenues de l’addition finale sont placées au-dessus des produits intermédiaires, comme dans une addition posée.</div>
+      <div id="divisionHelp" class="help" hidden>Présentation française : dividende à gauche, diviseur en haut à droite, quotient sous le trait, soustractions intermédiaires et reste final.</div>
+    </div>
+
+    <button class="primary" id="generate">↻ Générer une nouvelle fiche</button>
+    <button class="secondary" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+  </aside>
+
+  <main>
+   <div class="preview-shell">
+    <div class="toolbar">
+      <div class="preview-title">APERÇU DE LA FICHE</div>
+      <div class="tabs">
+        <button id="studentTab" class="btn active">Élève</button>
+        <button id="correctionTab" class="btn">✓&nbsp; Corrigé</button>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="window.print()">🖨 Imprimer</button>
+        <button class="btn pdf" onclick="window.print()">Exporter PDF</button>
+      </div>
+    </div>
+
+    <section id="studentSheet" class="sheet student">
+      <div class="name-line"><span class="first-name-field">Prénom : __________________________</span><span class="date-field">Date : ______________</span></div>
+      <div class="worksheet-title"><h2 id="studentTitle">Additions posées</h2></div>
+      <div id="studentGrid" class="exercise-grid"></div>
+    </section>
+
+    <section id="correctionSheet" class="sheet correction hidden">
+      <div class="name-line"><span class="first-name-field">Prénom : __________________________</span><span class="date-field">Date : ______________</span></div>
+      <div class="worksheet-title"><h2 id="correctionTitle">Additions posées</h2><span class="correction-ribbon">CORRIGÉ</span></div>
+      <div id="correctionGrid" class="exercise-grid"></div>
+    </section>
+    <div id="mainSheetFooter" class="sheet-footer"><span class="footer-ops"><b>−</b><b>＋</b><b>×</b><b>÷</b></span><span>Fiche d’exercices créée avec <strong>GenerateurCalculs.fr</strong></span><span class="footer-dots">● ● ● ● ● ● ●</span></div>
+   </div>
+  </main>
+</div>
+
+
+
+<div id="numbersApp" class="app numbers-app hidden">
+  <aside>
+    <button id="backNumbersModules" class="back-modules">← Retour aux modules</button>
+    <div class="module-card">
+      <div class="module-symbol">123</div>
+      <div><div class="module-name">Lire / Écrire les nombres</div><div class="module-description">Passer des chiffres aux lettres et des lettres aux chiffres</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Type d'exercice</div>
+      <div class="operation-choice">
+        <button class="op-choice number-type active" data-number-type="read">Lire les nombres</button>
+        <button class="op-choice number-type" data-number-type="write">Écrire les nombres</button>
+        <button class="op-choice number-type" data-number-type="mixed">Mélanger</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Niveau</div>
+      <div class="level-grid">
+        <button class="level-choice" data-level="cp">CP</button>
+        <button class="level-choice active" data-level="ce1">CE1</button>
+        <button class="level-choice" data-level="ce2">CE2</button>
+        <button class="level-choice" data-level="cm1">CM1</button>
+        <button class="level-choice" data-level="cm2">CM2</button>
+        <button class="level-choice" data-level="custom">Personnalisé</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Intervalle</div>
+      <div class="number-range">
+        <div class="field"><label for="numberMin">De</label><input id="numberMin" type="number" min="0" max="999999999" value="0"></div>
+        <div class="field"><label for="numberMax">À</label><input id="numberMax" type="number" min="0" max="999999999" value="999"></div>
+      </div>
+      <div class="number-summary" id="numberSummary">8 exercices • de 0 à 999 • chiffres → lettres</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Nombre d'exercices</div>
+      <div class="operation-choice">
+        <button class="op-choice number-count" data-count="2">2</button>
+        <button class="op-choice number-count" data-count="4">4</button>
+        <button class="op-choice number-count" data-count="6">6</button>
+        <button class="op-choice number-count active" data-count="8">8</button>
+      </div>
+      <label class="check"><input id="numberNoDuplicates" type="checkbox" checked> Éviter les doublons</label>
+    </div>
+
+    <button id="generateNumbers" class="primary">Générer une nouvelle fiche</button>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="numbersStudentTab" class="btn active">Version élève</button>
+        <button id="numbersCorrectionTab" class="btn">Corrigé</button>
+      </div>
+      <div class="actions"><button class="btn pdf" onclick="window.print()">Exporter en PDF</button></div>
+    </div>
+
+    <section id="numbersStudentSheet" class="sheet student">
+      <div class="sheet-tag">FICHE ÉLÈVE</div>
+      <h2>Lire / Écrire les nombres</h2>
+      <div class="name-line"><span>Nom : __________________________</span><span>Date : ____ / ____ / ______</span></div>
+      <div id="numbersStudentInstruction" class="number-general-instruction"></div>
+      <div id="numbersStudentGrid" class="exercise-grid"></div>
+    </section>
+
+    <section id="numbersCorrectionSheet" class="sheet correction hidden">
+      <div class="sheet-tag">CORRIGÉ</div>
+      <h2>Lire / Écrire les nombres</h2>
+      <div id="numbersCorrectionInstruction" class="number-general-instruction"></div>
+      <div id="numbersCorrectionGrid" class="exercise-grid"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const numberWithDigits=d=>rand(10**(d-1),10**d-1);
+let mode='decimalDivision', exercises=[];
+
+function additionCarries(nums){
+  const w=Math.max(...nums.map(n=>String(n).length));
+  const carries=Array(w).fill('');
+  let incoming=0;
+  for(let p=0;p<w;p++){
+    let sum=incoming;
+    for(const n of nums) sum+=Math.floor(n/10**p)%10;
+    const outgoing=Math.floor(sum/10);
+    if(outgoing>0){
+      const dest=w-p-2;
+      if(dest>=0)carries[dest]=String(outgoing);
+    }
+    incoming=outgoing;
+  }
+  return carries;
+}
+function additionHasCarry(nums){return additionCarries(nums).some(Boolean)}
+
+function subtractionBorrowInfo(a,b,width){
+  const top=String(a).padStart(width,'0').split('').map(Number);
+  const bottom=String(b).padStart(width,'0').split('').map(Number);
+  const topBorrow=Array(width).fill(false);
+  const bottomPlus=Array(width).fill(0);
+  let used=false;
+
+  // Méthode française par conservation des écarts :
+  // lorsqu'une colonne emprunte, on ajoute 10 en haut dans cette colonne,
+  // puis +1 en bas dans la colonne immédiatement à gauche.
+  for(let i=width-1;i>=0;i--){
+    const effectiveBottom=bottom[i]+bottomPlus[i];
+    if(top[i] < effectiveBottom){
+      topBorrow[i]=true;
+      if(i>0) bottomPlus[i-1]+=1;
+      used=true;
+    }
+  }
+  return {topBorrow,bottomPlus,used};
+}
+
+function makeAddition(){
+  const terms=+$('terms').value, digits=+$('digits').value;
+  for(let i=0;i<300;i++){
+    const nums=Array.from({length:terms},()=>numberWithDigits(digits));
+    if(!$('withCarry').checked || additionHasCarry(nums)) return nums;
+  }
+  return Array.from({length:terms},()=>numberWithDigits(digits));
+}
+
+function makeSubtraction(){
+  const digits=+$('digits').value;
+  const min=10**(digits-1), max=10**digits-1;
+  for(let i=0;i<500;i++){
+    const a=rand(min,max);
+    const b=rand(min,a);
+    const info=subtractionBorrowInfo(a,b,digits);
+    if(!$('withCarry').checked || info.used) return [a,b];
+  }
+  const a=rand(min,max), b=rand(min,a);
+  return [a,b];
+}
+
+function decimalAdditionCarries(nums,places){
+  const result=nums.reduce((a,b)=>a+b,0);
+  const intWidth=Math.max(...nums.map(n=>String(Math.floor(n/10**places)).length),String(Math.floor(result/10**places)).length);
+  const digitWidth=intWidth+places;
+  const carries=Array(digitWidth).fill('');
+  let incoming=0;
+  for(let p=0;p<digitWidth;p++){
+    let total=incoming;
+    for(const n of nums) total+=Math.floor(n/10**p)%10;
+    const outgoing=Math.floor(total/10);
+    const destination=digitWidth-p-2;
+    if(outgoing>0 && destination>=0)carries[destination]=String(outgoing);
+    incoming=outgoing;
+  }
+  return {carries,intWidth};
+}
+
+function makeDecimalAddition(){
+  const digits=+$('digits').value;
+  const places=+$('decimalArithmeticPlaces').value;
+  const terms=+$('decimalArithmeticTerms').value;
+  const scale=10**places;
+  const minWhole=10**(digits-1), maxWhole=10**digits-1;
+  for(let attempt=0;attempt<500;attempt++){
+    const nums=Array.from({length:terms},()=>{
+      const whole=rand(minWhole,maxWhole);
+      let fraction=rand(1,scale-1);
+      while(fraction%10===0) fraction=rand(1,scale-1);
+      return whole*scale+fraction;
+    });
+    const hasCarry=decimalAdditionCarries(nums,places).carries.some(Boolean);
+    if(!$('withCarry').checked || hasCarry)return [nums,places];
+  }
+  const nums=Array.from({length:terms},()=>rand(minWhole*scale,maxWhole*scale+scale-1));
+  return [nums,places];
+}
+
+function makeDecimalSubtraction(){
+  const digits=+$('digits').value;
+  const places=+$('decimalArithmeticPlaces').value;
+  const min=10**(digits-1)*10**places;
+  const max=(10**digits-1)*10**places+(10**places-1);
+  let a=rand(min,max), b=rand(min,a);
+  return [[a,b],places];
+}
+
+function makeMultiplication(){
+  const digits=+$('digits').value;
+  const multiplierDigits=+$('multiplierDigits').value;
+  const a=numberWithDigits(digits);
+  const b=numberWithDigits(multiplierDigits);
+  return [a,b];
+}
+
+function makeDecimalMultiplication(){
+  const integerDigits=+$('digits').value;
+  const decimalPlaces=+$('decimalPlaces').value;
+  const multiplierDigits=+$('decimalMultiplierDigits').value;
+
+  const whole=numberWithDigits(integerDigits);
+  const fraction=rand(1,10**decimalPlaces-1);
+  const scaled=whole*10**decimalPlaces+fraction;
+  const multiplier=numberWithDigits(multiplierDigits);
+
+  return [scaled,multiplier,decimalPlaces];
+}
+
+function makeDecimalDivision(){
+  const dividendIntegerDigits=+$('digits').value;
+  const dividendPlaces=+$('decimalDividendPlaces').value;
+  const divisorDigits=+$('decimalDivisorDigits').value;
+  const divisorType=$('decimalDivisorType').value;
+  const divisorPlaces=divisorType==='decimal' ? +$('decimalDivisorPlaces').value : 0;
+  const quotientPlaces=+$('decimalQuotientPlaces').value;
+
+  const divisorWhole=numberWithDigits(divisorDigits);
+  const divisorFraction=divisorPlaces ? rand(1,10**divisorPlaces-1) : 0;
+  const divisorScaled=divisorWhole*10**divisorPlaces+divisorFraction;
+
+  const quotientWhole=rand(2,Math.max(9,10**Math.max(1,dividendIntegerDigits-1)-1));
+  const quotientFraction=rand(0,10**quotientPlaces-1);
+  const quotientScaled=quotientWhole*10**quotientPlaces+quotientFraction;
+
+  // dividend = divisor × quotient
+  const dividendScale=divisorPlaces+quotientPlaces;
+  let dividendProduct=divisorScaled*quotientScaled;
+
+  // Convertit vers le nombre de décimales demandé pour le dividende.
+  const scaleDiff=dividendScale-dividendPlaces;
+  if(scaleDiff>0){
+    dividendProduct=Math.round(dividendProduct/10**scaleDiff);
+  }else if(scaleDiff<0){
+    dividendProduct*=10**(-scaleDiff);
+  }
+
+  return [
+    dividendProduct,
+    dividendPlaces,
+    divisorScaled,
+    divisorPlaces,
+    quotientPlaces
+  ];
+}
+
+function makeDivision(){
+  const digits=+$('digits').value;
+  const divisorDigits=+$('divisorDigits').value;
+  const divisorMin=divisorDigits===1?2:10;
+  const divisorMax=divisorDigits===1?9:Math.min(99,10**digits-1);
+  const divisor=rand(divisorMin,divisorMax);
+
+  const quotientMin=Math.max(2,10**Math.max(0,digits-divisorDigits-1));
+  const quotientMax=Math.max(quotientMin,Math.floor((10**digits-1)/divisor));
+
+  let quotient=rand(quotientMin,quotientMax);
+  let remainder=$('allowRemainder').checked ? rand(0,divisor-1) : 0;
+  let dividend=divisor*quotient+remainder;
+
+  while(String(dividend).length!==digits){
+    quotient=rand(quotientMin,quotientMax);
+    remainder=$('allowRemainder').checked ? rand(0,divisor-1) : 0;
+    dividend=divisor*quotient+remainder;
+  }
+  return [dividend,divisor];
+}
+
+
+function makeQuotientDecimal(){
+  const dividendDigits=+$('digits').value;
+  const divisorDigits=+$('quotientDivisorDigits').value;
+  const places=+$('quotientDecimalPlaces').value;
+  let divisor=numberWithDigits(divisorDigits);
+  let dividend=numberWithDigits(dividendDigits);
+  let tries=0;
+  while(dividend%divisor===0 && tries<30){
+    dividend=numberWithDigits(dividendDigits);
+    divisor=numberWithDigits(divisorDigits);
+    tries++;
+  }
+  return [dividend,divisor,places];
+}
+
+function makeEuclideanDivision(){
+  const dividendDigits=+$('digits').value;
+  const divisorDigits=+$('euclideanDivisorDigits').value;
+  let divisor=numberWithDigits(divisorDigits);
+  let quotient=rand(2,Math.max(9,10**Math.max(1,dividendDigits-divisorDigits)-1));
+  let remainder=rand(1,Math.max(1,divisor-1));
+  let dividend=divisor*quotient+remainder;
+  const max=10**dividendDigits-1;
+  while(dividend>max){
+    quotient=Math.max(2,Math.floor(quotient/2));
+    remainder=rand(1,Math.max(1,divisor-1));
+    dividend=divisor*quotient+remainder;
+  }
+  return [dividend,divisor];
+}
+
+const operationLabels={
+  addition:'Addition',subtraction:'Soustraction',decimalAddition:'Addition décimale',decimalSubtraction:'Soustraction décimale',
+  multiplication:'Multiplication',decimalMultiplication:'Multiplication décimale',division:'Division posée',
+  decimalDivision:'Division décimale',quotientDecimal:'Quotient décimal',euclideanDivision:'Division euclidienne'
+};
+function makeExerciseForType(type){
+  if(type==='addition')return makeAddition();
+  if(type==='subtraction')return makeSubtraction();
+  if(type==='decimalAddition')return makeDecimalAddition();
+  if(type==='decimalSubtraction')return makeDecimalSubtraction();
+  if(type==='multiplication')return makeMultiplication();
+  if(type==='decimalMultiplication')return makeDecimalMultiplication();
+  if(type==='decimalDivision')return makeDecimalDivision();
+  if(type==='quotientDecimal')return makeQuotientDecimal();
+  if(type==='euclideanDivision')return makeEuclideanDivision();
+  return makeDivision();
+}
+function selectedMixedTypes(){
+  return [...document.querySelectorAll('input[name="mixedOperation"]:checked')].map(el=>el.value);
+}
+function makeExercise(){return makeExerciseForType(mode)}
+
+function generateAll(){
+  const count=Math.max(2,Math.min(8,+$('count').value||8));
+  $('count').value=count;
+  if(mode==='mixed'){
+    const types=selectedMixedTypes();
+    $('mixedWarning').hidden=types.length>0;
+    if(!types.length){exercises=[];render();return}
+    const ordered=[];
+    for(let i=0;i<count;i++) ordered.push(types[i%types.length]);
+    // Mélange l'ordre tout en gardant une répartition aussi équilibrée que possible.
+    for(let i=ordered.length-1;i>0;i--){const j=rand(0,i);[ordered[i],ordered[j]]=[ordered[j],ordered[i]]}
+    exercises=ordered.map(type=>({type,data:makeExerciseForType(type)}));
+  }else{
+    exercises=Array.from({length:count},makeExercise);
+  }
+  render();
+}
+function regenerateOne(index){
+  if(mode==='mixed'){const type=exercises[index].type;exercises[index]={type,data:makeExerciseForType(type)}}
+  else exercises[index]=makeExercise();
+  render();
+}
+
+function digitCells(text,width,extraClass=''){
+  return String(text).padStart(width,' ').split('').map(ch=>`<div class="${extraClass}">${ch===' '?'&nbsp;':ch}</div>`).join('');
+}
+function annotationHTML(value,style){
+  if(!value || style==='none')return '&nbsp;';
+  if(['orange','lavender','gray'].includes(style))return `<span class="carry-pastel ${style}">${value}</span>`;
+  if(style==='circled')return `<span class="carry-circle">${value}</span>`;
+  if(style==='red')return `<span class="carry-red">${value}</span>`;
+  return value;
+}
+
+function additionHTML(nums,corrected){
+  const result=nums.reduce((a,b)=>a+b,0);
+  const operandWidth=Math.max(...nums.map(n=>String(n).length));
+  const width=Math.max(operandWidth,String(result).length);
+  const style=document.querySelector('input[name="carryStyle"]:checked').value;
+  let html=`<div class="math-grid" style="--cols:${width}"><div></div>`;
+  const carries=additionCarries(nums), pad=width-carries.length;
+  for(let i=0;i<width;i++){
+    const c=i>=pad?carries[i-pad]:'';
+    html+=`<div class="annotation-slot">${corrected?annotationHTML(c,style):'&nbsp;'}</div>`;
+  }
+  nums.forEach((n,index)=>{
+    html+=`<div class="sign">${index===nums.length-1?'+':''}</div>${digitCells(n,width)}`;
+  });
+  html+=`<div class="rule"></div>`;
+  html+=corrected?`<div></div>${digitCells(result,width,'result-cell')}`:`<div></div><div class="answer-space"></div>`;
+  return html+`</div>`;
+}
+
+function subtractionDigitRow(value,width,type,info,corrected,style){
+  const chars=String(value).padStart(width,' ').split('');
+  let klass='';
+  if(style==='red')klass='annotation-red';
+  else if(style==='gray')klass='annotation-gray';
+  else if(['orange','lavender','gray'].includes(style))klass='annotation-circle';
+  else if(style==='circled')klass='annotation-circle';
+
+  return chars.map((ch,i)=>{
+    if(ch===' ')return `<div class="digit-cell">&nbsp;</div>`;
+    let annotation='';
+    if(corrected && style!=='none'){
+      if(type==='top' && info.topBorrow[i]){
+        annotation=`<span class="top-borrow-one">1</span>`;
+      }
+      if(type==='bottom' && info.bottomPlus[i]>0){
+        annotation=`<span class="bottom-plus-one">+${info.bottomPlus[i]}</span>`;
+      }
+    }
+    return `<div class="digit-cell ${klass}">${ch}${annotation}</div>`;
+  }).join('');
+}
+
+function subtractionHTML(nums,corrected){
+  const [a,b]=nums, result=a-b;
+  const width=Math.max(String(a).length,String(b).length);
+  const style=document.querySelector('input[name="carryStyle"]:checked').value;
+  const info=subtractionBorrowInfo(a,b,width);
+
+  let html=`<div class="math-grid" style="--cols:${width}">`;
+
+  // Petite ligne d'air pour les annotations, sans changer l'alignement.
+  html+=`<div></div>`;
+  for(let i=0;i<width;i++)html+=`<div></div>`;
+
+  html+=`<div></div>${subtractionDigitRow(a,width,'top',info,corrected,style)}`;
+  html+=`<div class="sign">−</div>${subtractionDigitRow(b,width,'bottom',info,corrected,style)}`;
+  html+=`<div class="rule"></div>`;
+  html+=corrected?`<div></div>${digitCells(result,width,'result-cell')}`:`<div></div><div class="answer-space"></div>`;
+  return html+`</div>`;
+}
+
+function decimalFormatScaled(value,places,intWidth,trimZeros=true){
+  const raw=String(value).padStart(places+1,'0');
+  const left=raw.slice(0,-places).padStart(intWidth,' ');
+  let right=raw.slice(-places);
+  if(trimZeros)right=right.replace(/0+$/,'');
+  if(!right)right='0';
+  return left+','+right.padEnd(places,' ');
+}
+
+function decimalArithmeticCells(text,extra=''){
+  return [...text].map(ch=>{
+    if(ch===' ') return `<div class="da-cell">&nbsp;</div>`;
+    if(ch===',') return `<div class="da-cell da-comma">,</div>`;
+    return `<div class="da-cell ${extra}">${ch}</div>`;
+  }).join('');
+}
+
+
+function decimalSubtractionCells(text,rowType,info,corrected,style){
+  let digitIndex=0;
+  let klass='';
+  if(style==='red')klass='annotation-red';
+  else if(style==='gray')klass='annotation-gray';
+  else if(['orange','lavender','gray','circled'].includes(style))klass='annotation-circle';
+
+  return [...text].map(ch=>{
+    if(ch===' ') return `<div class="da-cell">&nbsp;</div>`;
+    if(ch===',') return `<div class="da-cell da-comma">,</div>`;
+    let annotation='';
+    if(corrected && style!=='none'){
+      if(rowType==='top' && info.topBorrow[digitIndex]){
+        annotation='<span class="top-borrow-one">1</span>';
+      }
+      if(rowType==='bottom' && info.bottomPlus[digitIndex]>0){
+        annotation=`<span class="bottom-plus-one">+${info.bottomPlus[digitIndex]}</span>`;
+      }
+    }
+    digitIndex++;
+    return `<div class="da-cell ${klass}">${ch}${annotation}</div>`;
+  }).join('');
+}
+
+function decimalCarryRowHTML(carries,intWidth,places,style){
+  const commaIndex=intWidth;
+  let html='<div></div>';
+  let digitIndex=0;
+  for(let col=0;col<intWidth+1+places;col++){
+    if(col===commaIndex){
+      html+='<div class="da-carry-slot">&nbsp;</div>';
+      continue;
+    }
+    const carry=carries[digitIndex++]||'';
+    html+=`<div class="da-carry-slot">${annotationHTML(carry,style)}</div>`;
+  }
+  return html;
+}
+
+function decimalArithmeticHTML(data,corrected,isSubtraction=false){
+  const [nums,places]=data;
+  const result=isSubtraction ? nums[0]-nums[1] : nums.reduce((a,b)=>a+b,0);
+  const intWidth=Math.max(...nums.map(n=>String(Math.floor(n/10**places)).length),String(Math.floor(result/10**places)).length);
+  const formatted=nums.map(n=>decimalFormatScaled(n,places,intWidth,true));
+  const resultText=decimalFormatScaled(result,places,intWidth,true);
+  const cols=intWidth+1+places;
+  const style=document.querySelector('input[name="carryStyle"]:checked').value;
+  let html=`<div class="decimal-arithmetic" style="--cols:${cols}">`;
+  if(!isSubtraction){
+    const carryInfo=decimalAdditionCarries(nums,places);
+    html+=corrected ? decimalCarryRowHTML(carryInfo.carries,intWidth,places,style) : `<div></div>${'<div></div>'.repeat(cols)}`;
+  }else{
+    html+=`<div></div>${'<div></div>'.repeat(cols)}`;
+  }
+  const decimalBorrowInfo=isSubtraction
+    ? subtractionBorrowInfo(nums[0],nums[1],intWidth+places)
+    : null;
+  formatted.forEach((text,index)=>{
+    const sign=isSubtraction ? (index===formatted.length-1?'−':'') : (index===formatted.length-1?'+':'');
+    const cells=isSubtraction
+      ? decimalSubtractionCells(text,index===0?'top':'bottom',decimalBorrowInfo,corrected,style)
+      : decimalArithmeticCells(text);
+    html+=`<div class="sign">${sign}</div>${cells}`;
+  });
+  html+='<div class="da-rule"></div>';
+  html+=corrected ? `<div></div>${decimalArithmeticCells(resultText,'da-result')}` : '<div></div><div class="da-answer"></div>';
+  return html+'</div>';
+}
+
+function multiplicationCarries(a,digit){
+  const chars=String(a).split('').map(Number);
+  const carries=[];
+  let carry=0;
+  for(let i=chars.length-1;i>=0;i--){
+    const product=chars[i]*digit+carry;
+    const next=Math.floor(product/10);
+    if(i>0)carries.push(next);
+    carry=next;
+  }
+  return carries.filter(v=>v>0);
+}
+
+function multiplicationCarriesForAbove(a,digit){
+  const chars=String(a).split('').map(Number);
+  const carries=Array(chars.length).fill('');
+  let carry=0;
+  for(let i=chars.length-1;i>=0;i--){
+    const p=chars[i]*digit+carry;
+    const next=Math.floor(p/10);
+    if(i>0 && next>0)carries[i-1]=String(next);
+    carry=next;
+  }
+  return carries;
+}
+
+function multiplicationTopRow(value,width,carries,corrected,style){
+  const chars=String(value).padStart(width,' ').split('');
+  const offset=width-String(value).length;
+  return chars.map((ch,i)=>{
+    if(ch===' ')return `<div class="mult-cell">&nbsp;</div>`;
+    let ann='';
+    const local=i-offset;
+    const c=local>=0?carries[local]:'';
+    if(corrected && style!=='none' && c){
+      let cls='mult-carry';
+      if(['orange','lavender','gray'].includes(style))cls+=` circle ${style}`;
+      else if(style==='circled')cls+=' circle';
+      if(style==='red')cls+=' red';
+      ann=`<span class="${cls}">${c}</span>`;
+    }
+    return `<div class="mult-cell">${ch}${ann}</div>`;
+  }).join('');
+}
+
+function finalAdditionCarries(partials,width){
+  const carries=Array(width).fill('');
+  let incoming=0;
+
+  for(let p=0;p<width;p++){
+    let columnTotal=incoming;
+    for(const n of partials){
+      columnTotal+=Math.floor(n/10**p)%10;
+    }
+    const outgoing=Math.floor(columnTotal/10);
+    if(outgoing>0){
+      const destinationIndex=width-p-2;
+      if(destinationIndex>=0)carries[destinationIndex]=String(outgoing);
+    }
+    incoming=outgoing;
+  }
+  return carries;
+}
+
+function additionCarryRowHTML(partials,width,style){
+  const carries=finalAdditionCarries(partials,width);
+  let html=`<div></div>`;
+  for(const c of carries){
+    let inner='&nbsp;';
+    if(c){
+      if(style==='circled')inner=`<span class="circle">${c}</span>`;
+      else if(style==='red')inner=`<span class="red">${c}</span>`;
+      else inner=`<span class="plain">${c}</span>`;
+    }
+    html+=`<div class="addition-carry-cell">${inner}</div>`;
+  }
+  return html;
+}
+
+function rightCarryRowsHTML(a,bDigits,corrected,style){
+  if(!corrected || style==='none')return '';
+  const rows=[...bDigits].reverse().map(d=>multiplicationCarries(a,d));
+  return `<div class="right-carries">${rows.map(row=>{
+    if(!row.length)return `<div class="right-carry-row"></div>`;
+    return `<div class="right-carry-row">${row.map(c=>{
+      let cls='right-carry';
+      if(style==='gray')cls+=' plain';
+      if(style==='red')cls+=' red';
+      return `<span class="${cls}">${c}</span>`;
+    }).join('')}</div>`;
+  }).join('')}</div>`;
+}
+
+function multiplicationHTML(nums,corrected){
+  const [a,b]=nums;
+  const result=a*b;
+  const bDigits=String(b).split('').map(Number);
+  const partials=[...bDigits].reverse().map((d,shift)=>a*d*10**shift);
+  const width=Math.max(String(result).length,String(a).length,String(b).length+1);
+  const style=document.querySelector('input[name="carryStyle"]:checked').value;
+  const placement=$('carryPlacement').value;
+
+  let grid=`<div class="mult-grid" style="--cols:${width}">`;
+
+  const unitDigit=bDigits[bDigits.length-1];
+  const aboveCarries=multiplicationCarriesForAbove(a,unitDigit);
+  grid+=`<div></div>${multiplicationTopRow(a,width,aboveCarries,corrected && placement==='above',style)}`;
+
+  grid+=`<div class="sign">×</div>${digitCells(b,width)}`;
+  grid+=`<div class="mult-rule"></div>`;
+
+  if(corrected){
+    // Avec un multiplicateur à un seul chiffre, le produit intermédiaire
+    // est déjà le résultat final : on ne l'affiche donc qu'une seule fois.
+    if(partials.length===1){
+      grid+=`<div></div>${digitCells(result,width,'result-cell')}`;
+    }else{
+      // Les retenues de l’addition finale se placent au-dessus
+      // de l’ensemble des produits intermédiaires, comme dans une addition posée.
+      if($('showAdditionCarries').checked && style!=='none'){
+        grid+=additionCarryRowHTML(partials,width,style);
+      }
+
+      partials.forEach((p,index)=>{
+        grid+=`<div class="${index===partials.length-1?'sign':''}">${index===partials.length-1?'+':''}</div>`;
+        grid+=digitCells(p,width);
+      });
+
+      grid+=`<div class="mult-rule"></div>`;
+      grid+=`<div></div>${digitCells(result,width,'result-cell')}`;
+    }
+  }else{
+    const blankRows=Math.max(1,partials.length);
+    for(let i=0;i<blankRows;i++)grid+=`<div></div><div class="answer-space"></div>`;
+    if(partials.length>1)grid+=`<div class="mult-rule"></div>`;
+    grid+=`<div></div><div class="answer-space"></div>`;
+  }
+
+  grid+=`</div>`;
+  const carries=placement==='right' ? rightCarryRowsHTML(a,bDigits,corrected,style) : '';
+  return `<div class="mult-layout">${grid}${carries}</div>`;
+}
+
+
+
+function formatDecimalFromScaled(value,decimalPlaces){
+  let s=String(value).padStart(decimalPlaces+1,'0');
+  const cut=s.length-decimalPlaces;
+  return s.slice(0,cut)+','+s.slice(cut);
+}
+
+function colorDecimalComma(text){
+  return text.replace(',', '<span class="decimal-comma">,</span>');
+}
+
+function decimalCarryToken(value,style){
+  if(!value || style==='none')return '&nbsp;';
+  let cls='decimal-carry-token';
+  if(style==='circled')cls+=' circle';
+  if(style==='red')cls+=' red';
+  if(['orange','lavender','gray'].includes(style))cls+=` circle ${style}`;
+  return `<span class="${cls}">${value}</span>`;
+}
+
+function decimalCarryLine(text,carries,style){
+  let digitIndex=0;
+  return [...text].map(ch=>{
+    if(ch===',')return '<span class="decimal-char comma">&nbsp;</span>';
+    const value=carries[digitIndex++]||'';
+    return `<span class="decimal-char">${decimalCarryToken(value,style)}</span>`;
+  }).join('');
+}
+
+function decimalDigitLine(text,extra=''){
+  return [...text].map(ch=>{
+    if(ch===',')return '<span class="decimal-char comma">,</span>';
+    return `<span class="decimal-char ${extra}">${ch}</span>`;
+  }).join('');
+}
+
+function decimalMultiplicationHTML(nums,corrected){
+  const [scaled,multiplier,decimalPlaces]=nums;
+  const decimalText=formatDecimalFromScaled(scaled,decimalPlaces);
+  const productScaled=scaled*multiplier;
+  const resultText=formatDecimalFromScaled(productScaled,decimalPlaces);
+  const integerCalculation=`${scaled} × ${multiplier} = ${productScaled}`;
+  const style=document.querySelector('input[name="carryStyle"]:checked').value;
+  const digits=String(multiplier).split('').map(Number).reverse();
+  const partials=digits.map((d,shift)=>scaled*d*10**shift);
+
+  let top='';
+  if(corrected && style!=='none'){
+    // Une ligne de retenues pour chaque chiffre du multiplicateur.
+    // Elles sont empilées au-dessus du nombre pour rester lisibles sur le PDF.
+    const carryLines=digits.map(d=>multiplicationCarriesForAbove(scaled,d));
+    top=`<div></div><div class="decimal-carry-stack">${carryLines.map(c=>`<div class="decimal-carry-line">${decimalCarryLine(decimalText,c,style)}</div>`).join('')}</div>`;
+  }
+
+  let body=`
+    <div class="decimal-operation">
+      ${top}
+      <div></div><div class="decimal-number"><div class="decimal-digit-line">${decimalDigitLine(decimalText)}</div></div>
+      <div class="decimal-sign">×</div><div class="decimal-number"><div class="decimal-digit-line">${decimalDigitLine(String(multiplier))}</div></div>
+      <div class="decimal-rule"></div>`;
+
+  if(corrected){
+    if(partials.length>1){
+      partials.forEach((p,index)=>{
+        body+=`<div class="decimal-sign">${index===partials.length-1?'+':''}</div><div class="decimal-number decimal-partial"><div class="decimal-digit-line">${decimalDigitLine(String(p))}</div></div>`;
+      });
+      body+='<div class="decimal-rule"></div>';
+    }
+    body+=`<div></div><div class="decimal-number" style="font-weight:850"><div class="decimal-digit-line">${decimalDigitLine(resultText)}</div></div>`;
+  }else{
+    const blankRows=Math.max(1,partials.length);
+    for(let i=0;i<blankRows;i++)body+='<div></div><div class="decimal-answer-space"></div>';
+    if(partials.length>1)body+='<div class="decimal-rule"></div>';
+    body+='<div></div><div class="decimal-answer-space"></div>';
+  }
+
+  body+='</div>';
+
+  const method=corrected && $('showDecimalMethod').checked
+    ? `<div class="decimal-method">
+         Sans la virgule : ${integerCalculation}<br>
+         Puis je replace la virgule à ${decimalPlaces} chiffre${decimalPlaces>1?'s':''} de la droite.
+       </div>`
+    : '';
+
+  return `<div class="decimal-layout">${body}${method}</div>`;
+}
+
+
+function decimalStringFromScaled(value,places){
+  if(places===0)return String(value);
+  const s=String(value).padStart(places+1,'0');
+  const cut=s.length-places;
+  return s.slice(0,cut)+','+s.slice(cut);
+}
+
+function decimalDivisionComputation(nums){
+  const [dividendScaled,dividendPlaces,divisorScaled,divisorPlaces,quotientPlaces]=nums;
+
+  // Pour un diviseur décimal, on déplace la virgule du même nombre de rangs
+  // dans le dividende et le diviseur afin d'obtenir un diviseur entier.
+  const shift=divisorPlaces;
+  const divisor=divisorScaled;
+  const rawDividend=String(dividendScaled);
+
+  // Nombre de chiffres situés avant la virgule après transformation.
+  // Ex. 411,8 ÷ 8 -> 3 ; 41,18 ÷ 0,8 -> 3 pour 411,8 ÷ 8.
+  const integerDigits=Math.max(1, rawDividend.length-dividendPlaces+shift);
+
+  let digitString=rawDividend;
+  if(shift>dividendPlaces){
+    digitString += '0'.repeat(shift-dividendPlaces);
+  }
+
+  // On poursuit ensuite avec des zéros pour calculer les décimales demandées.
+  const existingFractionDigits=Math.max(0,digitString.length-integerDigits);
+  const zerosToAdd=Math.max(0,quotientPlaces-existingFractionDigits);
+  digitString += '0'.repeat(zerosToAdd);
+
+  const digits=digitString.split('').map(Number);
+  const steps=[];
+  let current=0;
+  let quotientStarted=false;
+  let quotientInteger='';
+  let quotientFraction='';
+
+  for(let i=0;i<digits.length;i++){
+    current=current*10+digits[i];
+    const isFractionColumn=i>=integerDigits;
+
+    if(!quotientStarted && current<divisor && i<digits.length-1){
+      continue;
+    }
+
+    quotientStarted=true;
+    const q=Math.floor(current/divisor);
+    const product=q*divisor;
+    const remainder=current-product;
+
+    if(isFractionColumn) quotientFraction+=String(q);
+    else quotientInteger+=String(q);
+
+    steps.push({
+      endIndex:i,
+      current,
+      q,
+      product,
+      remainder,
+      broughtDigit:digits[i],
+      isAddedZero:i>=rawDividend.length,
+      isFractionColumn
+    });
+    current=remainder;
+  }
+
+  // Si le quotient a commencé seulement après la virgule, on ajoute 0 devant.
+  if(!quotientInteger) quotientInteger='0';
+  quotientFraction=quotientFraction.padEnd(quotientPlaces,'0').slice(0,quotientPlaces);
+  const quotientText=quotientPlaces
+    ? `${quotientInteger},${quotientFraction}`
+    : quotientInteger;
+
+  const dividendText=decimalStringFromScaled(dividendScaled,dividendPlaces);
+  const divisorText=decimalStringFromScaled(divisorScaled,divisorPlaces);
+
+  return {
+    dividendText,
+    divisorText,
+    divisor,
+    shift,
+    integerDigits,
+    digitString,
+    originalDigitCount:rawDividend.length,
+    quotientText,
+    quotientPlaces,
+    steps,
+    remainder:current
+  };
+}
+
+function decimalDivisionRow(value,endIndex,totalDigits,minus=false,underline=false,brought=false,addedZero=false){
+  const text=String(value);
+  const start=endIndex-text.length+1;
+  let html=`<div class="division-step${underline?' subtraction':''}" style="--digits:${totalDigits}">`;
+  if(minus)html+='<span class="minus">−</span>';
+  for(let i=0;i<totalDigits;i++){
+    const local=i-start;
+    const ch=local>=0 && local<text.length ? text[local] : '&nbsp;';
+    let cls='cell';
+    if(brought && i===endIndex) cls+=' brought';
+    if(addedZero && i===endIndex) cls+=' added-decimal-zero';
+    html+=`<span class="${cls}">${ch}</span>`;
+  }
+  return html+'</div>';
+}
+
+function decimalDivisionHTML(nums,corrected){
+  const data=decimalDivisionComputation(nums);
+  const totalDigits=data.digitString.length;
+
+  let transformedText='';
+  if(data.shift>0 && corrected && $('showDecimalDivisionTransform').checked){
+    const movedDividendDigits=data.digitString.slice(0,data.originalDigitCount + Math.max(0,data.shift));
+    const movedPlaces=Math.max(0, nums[1]-data.shift);
+    const movedDividend=decimalStringFromScaled(Number(movedDividendDigits),movedPlaces);
+    transformedText=`<div class="decimal-transform">
+      On décale la virgule de ${data.shift} rang${data.shift>1?'s':''} dans les deux nombres :
+      <strong>${data.dividendText} ÷ ${data.divisorText} = ${movedDividend} ÷ ${data.divisor}</strong>
+    </div>`;
+  }
+
+  let work='';
+  if(corrected){
+    data.steps.forEach((step,index)=>{
+      work+=decimalDivisionRow(step.product,step.endIndex,totalDigits,true,true,false,false);
+      if(index<data.steps.length-1){
+        const next=data.steps[index+1];
+        work+=decimalDivisionRow(next.current,next.endIndex,totalDigits,false,false,true,next.isAddedZero);
+      }else{
+        work+=decimalDivisionRow(step.remainder,step.endIndex,totalDigits,false,false,false,false);
+      }
+    });
+  }else{
+    const rows=Math.max(6,data.steps.length*2);
+    for(let i=0;i<rows;i++){
+      work+=`<div class="division-step" style="--digits:${totalDigits}">${Array.from({length:totalDigits},()=>'<span class="cell">&nbsp;</span>').join('')}</div>`;
+    }
+  }
+
+  const displayedDigits=data.digitString.split('').map((d,i)=>{
+    const isAdded=i>=data.originalDigitCount;
+    const cls=isAdded?'brought added-decimal-zero':'';
+    // Sur la fiche élève, les zéros nécessaires à la poursuite de la division
+    // restent des cases vides : c'est à l'élève de les ajouter et de les abaisser.
+    const content=isAdded && !corrected ? '&nbsp;' : d;
+    return `<span class="${cls}">${content}</span>`;
+  }).join('');
+
+  // La virgule occupe zéro colonne : elle est placée entre les unités et les dixièmes
+  // sans provoquer de décalage horizontal des soustractions.
+  const commaLeft=`calc(${data.integerDigits} * var(--dw))`;
+  const hat='';
+  const quotientDisplay=corrected?data.quotientText:'<span class="division-placeholder">&nbsp;</span>';
+  const relation=data.remainder===0?'=':'≈';
+  const check=corrected && $('showDecimalDivisionCheck').checked
+    ? `<div class="decimal-division-check">${data.quotientText} × ${data.divisorText} ${relation} ${data.dividendText}</div>`
+    : '';
+
+  return `<div class="decimal-division-layout">
+    ${transformedText}
+    <div class="french-division">
+      <div class="division-left">
+        <div class="division-dividend quotient-decimal-dividend" style="--digits:${totalDigits}">
+          ${hat}${displayedDigits}
+          <span class="decimal-marker" style="left:${commaLeft}">,</span>
+        </div>
+        <div class="division-work">${work}</div>
+      </div>
+      <div class="division-bar"></div>
+      <div class="division-right">
+        <div class="division-divisor">${colorDecimalComma(data.divisorText)}</div>
+        <div class="division-quotient">${quotientDisplay}</div>
+      </div>
+    </div>
+    ${check}
+  </div>`;
+}
+
+function divisionSteps(dividend,divisor){
+  const chars=String(dividend).split('').map(Number);
+  const steps=[];
+  let current=0;
+  let quotientStarted=false;
+  let quotient='';
+
+  for(let i=0;i<chars.length;i++){
+    current=current*10+chars[i];
+
+    if(!quotientStarted && current<divisor && i<chars.length-1){
+      continue;
+    }
+
+    quotientStarted=true;
+    const q=Math.floor(current/divisor);
+    const product=q*divisor;
+    const remainder=current-product;
+    quotient+=String(q);
+
+    steps.push({
+      endIndex:i,
+      current,
+      q,
+      product,
+      remainder,
+      nextDigit:i<chars.length-1?chars[i+1]:null
+    });
+
+    current=remainder;
+  }
+
+  return {
+    quotient:Number(quotient||0),
+    remainder:current,
+    steps
+  };
+}
+
+function divisionRow(value,endIndex,totalDigits,minus=false,underline=false,brought=false){
+  const text=String(value);
+  const start=endIndex-text.length+1;
+  let html=`<div class="division-step${underline?' subtraction':''}" style="--digits:${totalDigits}">`;
+  if(minus)html+=`<span class="minus">−</span>`;
+  for(let i=0;i<totalDigits;i++){
+    const local=i-start;
+    const ch=local>=0 && local<text.length ? text[local] : '&nbsp;';
+    const cls=brought && i===endIndex ? 'cell brought' : 'cell';
+    html+=`<span class="${cls}">${ch}</span>`;
+  }
+  return html+`</div>`;
+}
+
+
+function divisionHatLength(dividend,divisor){
+  const digits=String(dividend).split('').map(Number);
+  let value=0;
+  for(let i=0;i<digits.length;i++){
+    value=value*10+digits[i];
+    if(value>=divisor)return i+1;
+  }
+  return digits.length;
+}
+
+function divisionHTML(nums,corrected){
+  const [dividend,divisor]=nums;
+  const data=divisionSteps(dividend,divisor);
+  const totalDigits=String(dividend).length;
+  let work='';
+
+  if(corrected){
+    data.steps.forEach((step,index)=>{
+      work+=divisionRow(step.product,step.endIndex,totalDigits,true,true,false);
+
+      if(index<data.steps.length-1){
+        const next=data.steps[index+1];
+        work+=divisionRow(next.current,next.endIndex,totalDigits,false,false,true);
+      }else{
+        work+=divisionRow(step.remainder,step.endIndex,totalDigits,false,false,false);
+      }
+    });
+  }else{
+    const blankRows=Math.max(3,data.steps.length*2);
+    for(let i=0;i<blankRows;i++){
+      work+=`<div class="division-step" style="--digits:${totalDigits}">
+        ${Array.from({length:totalDigits},()=>'<span class="cell">&nbsp;</span>').join('')}
+      </div>`;
+    }
+  }
+
+  const quotient=corrected ? data.quotient : '<span class="division-placeholder">&nbsp;</span>';
+  const check=corrected && $('showDivisionCheck').checked
+    ? `<div class="division-check">${data.quotient} × ${divisor} + ${data.remainder} = ${dividend}</div>`
+    : '';
+  const hat='';
+
+  return `<div class="division-layout">
+    <div class="french-division">
+      <div class="division-left">
+        <div class="division-dividend" style="--digits:${totalDigits}">${hat}${String(dividend).split('').map(d=>`<span>${d}</span>`).join('')}</div>
+        <div class="division-work">${work}</div>
+      </div>
+      <div class="division-bar"></div>
+      <div class="division-right">
+        <div class="division-divisor">${divisor}</div>
+        <div class="division-quotient">${quotient}</div>
+      </div>
+    </div>
+    ${check}
+    ${corrected?`<div class="division-note">Quotient : ${data.quotient} — Reste : ${data.remainder}</div>`:''}
+  </div>`;
+}
+
+
+function quotientDecimalHTML(nums,corrected){
+  const [dividend,divisor,places]=nums;
+
+  // On poursuit réellement la division en ajoutant des zéros au dividende.
+  const addedZeros='0'.repeat(places);
+  const scaledDividend=Number(String(dividend)+addedZeros);
+  const data=divisionSteps(scaledDividend,divisor);
+  const totalDigits=String(scaledDividend).length;
+  const originalDigits=String(dividend).length;
+
+  const quotientScaled=Math.floor(scaledDividend/divisor);
+  const quotientRaw=String(quotientScaled).padStart(places+1,'0');
+  const quotientText=
+    quotientRaw.slice(0,-places)+','+quotientRaw.slice(-places);
+
+  let work='';
+  if(corrected){
+    data.steps.forEach((step,index)=>{
+      work+=divisionRow(step.product,step.endIndex,totalDigits,true,true,false);
+
+      if(index<data.steps.length-1){
+        const next=data.steps[index+1];
+        const isAddedZero=next.endIndex>=originalDigits;
+        work+=divisionRow(next.current,next.endIndex,totalDigits,false,false,isAddedZero);
+      }else{
+        work+=divisionRow(step.remainder,step.endIndex,totalDigits,false,false,false);
+      }
+    });
+  }else{
+    const blankRows=Math.max(4,data.steps.length*2);
+    for(let i=0;i<blankRows;i++){
+      work+=`<div class="division-step" style="--digits:${totalDigits}">
+        ${Array.from({length:totalDigits},()=>'<span class="cell">&nbsp;</span>').join('')}
+      </div>`;
+    }
+  }
+
+  const dividendCells=
+    String(dividend).split('').map(d=>`<span>${d}</span>`).join('')+
+    (corrected ? addedZeros.split('').map(d=>
+      `<span class="brought added-decimal-zero">${d}</span>`
+    ).join('') : '');
+
+  const quotientDisplay=corrected
+    ? quotientText
+    : '<span class="division-placeholder">&nbsp;</span>';
+  const hat='';
+
+  const exact=data.remainder===0;
+  const relation=exact ? '=' : '≈';
+  const note=corrected && $('showAddedZeros').checked
+    ? `<div class="quotient-decimal-note">
+        On ajoute ${places} zéro${places>1?'s':''} après la virgule :
+        ${dividend},${addedZeros} ÷ ${divisor} ${relation} ${quotientText}
+      </div>`
+    : '';
+
+  return `<div class="division-layout">
+    <div class="french-division">
+      <div class="division-left">
+        <div class="division-dividend quotient-decimal-dividend" style="--digits:${corrected?totalDigits:originalDigits}">
+          ${hat}
+          ${dividendCells}
+        </div>
+        <div class="division-work">${work}</div>
+      </div>
+      <div class="division-bar"></div>
+      <div class="division-right">
+        <div class="division-divisor">${divisor}</div>
+        <div class="division-quotient">${quotientDisplay}</div>
+      </div>
+    </div>
+    ${note}
+  </div>`;
+}
+
+function euclideanDivisionHTML(nums,corrected){
+  const [dividend,divisor]=nums;
+  const q=Math.floor(dividend/divisor);
+  const r=dividend%divisor;
+  if(!corrected){
+    return `<div class="division-layout">
+      <div class="french-division">
+        <div class="division-left"><div class="division-dividend" style="--digits:${String(dividend).length}">${String(dividend).split('').map(d=>`<span>${d}</span>`).join('')}</div></div>
+        <div class="division-bar"></div>
+        <div class="division-right"><div class="division-divisor">${divisor}</div><div class="division-quotient"><span class="division-placeholder">&nbsp;</span></div></div>
+      </div>
+      <div class="division-note">Quotient : ______ &nbsp; Reste : ______</div>
+    </div>`;
+  }
+  const equation=$('showEuclideanEquation').checked
+    ? `<div class="euclidean-equation">${dividend} = ${divisor} × ${q} + ${r}</div>` : '';
+  return `<div class="division-layout">
+    ${divisionHTML(nums,true)}
+    ${equation}
+  </div>`;
+}
+
+function operationHTML(type,nums,corrected){
+  if(type==='addition')return additionHTML(nums,corrected);
+  if(type==='subtraction')return subtractionHTML(nums,corrected);
+  if(type==='decimalAddition')return decimalArithmeticHTML(nums,corrected,false);
+  if(type==='decimalSubtraction')return decimalArithmeticHTML(nums,corrected,true);
+  if(type==='multiplication')return multiplicationHTML(nums,corrected);
+  if(type==='decimalMultiplication')return decimalMultiplicationHTML(nums,corrected);
+  if(type==='decimalDivision')return decimalDivisionHTML(nums,corrected);
+  if(type==='quotientDecimal')return quotientDecimalHTML(nums,corrected);
+  if(type==='euclideanDivision')return euclideanDivisionHTML(nums,corrected);
+  return divisionHTML(nums,corrected);
+}
+function exerciseCard(item,index,corrected){
+  const type=mode==='mixed'?item.type:mode;
+  const nums=mode==='mixed'?item.data:item;
+  const op=operationHTML(type,nums,corrected);
+  const typeLabel=`<div class="exercise-type">${operationLabels[type]}</div>`;
+  return `<div class="exercise mixed-${type}"><div class="badge">${index+1}</div>
+  <button class="regen" title="Régénérer cet exercice" onclick="regenerateOne(${index})">↻</button>
+  ${typeLabel}<div class="operation">${op}</div></div>`;
+}
+const appearanceIds=['showTitle','showOperationType','showFirstName','showDate','showExerciseNumbers','showFooter','sheetColumns','sheetSize','sheetSpacing','sheetPalette'];
+function getAppearanceSettings(){
+  return Object.fromEntries(appearanceIds.map(id=>{const el=$(id);return [id,el.type==='checkbox'?el.checked:el.value]}));
+}
+function applyAppearance(){
+  const sheets=[$('studentSheet'),$('correctionSheet')];
+  const showTitle=$('showTitle').checked, showType=$('showOperationType').checked, showName=$('showFirstName').checked, showDate=$('showDate').checked;
+  sheets.forEach(sheet=>{
+    sheet.classList.toggle('hide-title',!showTitle);sheet.classList.toggle('hide-type',!showType);sheet.classList.toggle('hide-numbers',!$('showExerciseNumbers').checked);
+    sheet.classList.toggle('columns-1',$('sheetColumns').value==='1');sheet.classList.toggle('size-large',$('sheetSize').value==='large');sheet.classList.toggle('size-xl',$('sheetSize').value==='xl');sheet.classList.toggle('spacing-airy',$('sheetSpacing').value==='airy');
+    sheet.querySelectorAll('.first-name-field').forEach(x=>x.style.display=showName?'':'none');sheet.querySelectorAll('.date-field').forEach(x=>x.style.display=showDate?'':'none');
+    sheet.classList.toggle('hide-name',!showName&&!showDate);
+  });
+  $('mainSheetFooter').classList.toggle('is-hidden',!$('showFooter').checked);
+  document.body.classList.toggle('palette-neutral',$('sheetPalette').value==='neutral');document.body.classList.toggle('palette-soft',$('sheetPalette').value==='soft');
+  try{localStorage.setItem('gcAppearance',JSON.stringify(getAppearanceSettings()))}catch(e){}
+}
+function loadAppearance(){
+  try{const saved=JSON.parse(localStorage.getItem('gcAppearance')||'{}');appearanceIds.forEach(id=>{const el=$(id);if(saved[id]!==undefined){if(el.type==='checkbox')el.checked=!!saved[id];else el.value=saved[id]}})}catch(e){}
+}
+function currentModelData(){return {appearance:getAppearanceSettings(),mode,count:$('count').value,digits:$('digits').value,terms:$('terms').value,carryStyle:document.querySelector('input[name="carryStyle"]:checked')?.value||'orange'};}
+function getModels(){try{return JSON.parse(localStorage.getItem('gcModels')||'{}')}catch(e){return {}}}
+function refreshModels(){const models=getModels(),sel=$('savedModels');sel.innerHTML='<option value="">— Choisir un modèle —</option>'+Object.keys(models).sort().map(n=>`<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`).join('')}
+function saveCurrentModel(){const name=$('modelName').value.trim();if(!name){alert('Donnez un nom au modèle.');return}const models=getModels();models[name]=currentModelData();localStorage.setItem('gcModels',JSON.stringify(models));refreshModels();$('savedModels').value=name}
+function loadModel(name){const data=getModels()[name];if(!data)return;Object.entries(data.appearance||{}).forEach(([id,v])=>{const el=$(id);if(el){if(el.type==='checkbox')el.checked=!!v;else el.value=v}});if(data.count)$('count').value=data.count;if(data.digits)$('digits').value=data.digits;if(data.terms)$('terms').value=data.terms;if(data.carryStyle){const r=document.querySelector(`input[name="carryStyle"][value="${data.carryStyle}"]`);if(r)r.checked=true}setMode(data.mode||mode);applyAppearance()}
+function deleteCurrentModel(){const name=$('savedModels').value;if(!name)return;const models=getModels();delete models[name];localStorage.setItem('gcModels',JSON.stringify(models));refreshModels();$('modelName').value=''}
+
+function render(){
+  const studentCards=exercises.map((x,i)=>exerciseCard(x,i,false));
+  const correctedCards=exercises.map((x,i)=>exerciseCard(x,i,true));
+
+  // Les divisions longues sont regroupées par 4 afin de garantir
+  // exactement deux pages pour 8 exercices, sans page blanche résiduelle.
+  const needsPagedPrint=['decimalDivision','quotientDecimal','euclideanDivision','mixed'].includes(mode);
+  const wrapInPrintPages=(cards)=>{
+    if(!needsPagedPrint || cards.length<=4) return cards.join('');
+    const pages=[];
+    for(let i=0;i<cards.length;i+=4){
+      pages.push(`<div class="print-page">${cards.slice(i,i+4).join('')}</div>`);
+    }
+    return pages.join('');
+  };
+
+  $('studentGrid').innerHTML=wrapInPrintPages(studentCards);
+  $('correctionGrid').innerHTML=wrapInPrintPages(correctedCards);
+  applyAppearance();
+}
+function setMode(next){
+  mode=next;
+  [...document.body.classList].filter(c=>c.startsWith('mode-')).forEach(c=>document.body.classList.remove(c));
+  document.body.classList.add(`mode-${mode}`);
+  $('additionChoice').classList.toggle('active',mode==='addition');
+  $('subtractionChoice').classList.toggle('active',mode==='subtraction');
+  $('decimalAdditionChoice').classList.toggle('active',mode==='decimalAddition');
+  $('decimalSubtractionChoice').classList.toggle('active',mode==='decimalSubtraction');
+  $('multiplicationChoice').classList.toggle('active',mode==='multiplication');
+  $('divisionChoice').classList.toggle('active',mode==='division');
+  $('decimalMultiplicationChoice').classList.toggle('active',mode==='decimalMultiplication');
+  $('decimalDivisionChoice').classList.toggle('active',mode==='decimalDivision');
+  $('quotientDecimalChoice').classList.toggle('active',mode==='quotientDecimal');
+  $('euclideanDivisionChoice').classList.toggle('active',mode==='euclideanDivision');
+  $('mixedChoice').classList.toggle('active',mode==='mixed');
+
+  $('termsField').hidden=mode!=='addition';
+  $('multiplierDigitsField').hidden=mode!=='multiplication';
+  $('decimalArithmeticFields').hidden=!['decimalAddition','decimalSubtraction'].includes(mode);
+  $('decimalMultiplicationFields').hidden=mode!=='decimalMultiplication';
+  $('decimalDivisionFields').hidden=mode!=='decimalDivision';
+  $('divisionFields').hidden=mode!=='division';
+  $('quotientDecimalFields').hidden=mode!=='quotientDecimal';
+  $('euclideanFields').hidden=mode!=='euclideanDivision';
+  $('mixedFields').hidden=mode!=='mixed';
+
+  if(mode==='addition'){
+    $('carryLabel').textContent='générer des additions avec retenues';
+    $('styleTitle').textContent='Retenues du corrigé';
+    $('moduleName').textContent='Addition posée';
+    $('moduleDescription').textContent='Additionner plusieurs nombres entiers';
+  }else if(mode==='subtraction'){
+    $('carryLabel').textContent='générer des soustractions avec emprunts';
+    $('styleTitle').textContent='Emprunts du corrigé';
+    $('moduleName').textContent='Soustraction posée';
+    $('moduleDescription').textContent='Méthode française par conservation des écarts';
+  }else if(mode==='decimalAddition'){
+    $('carryLabel').textContent='générer des additions décimales avec retenues';
+    $('styleTitle').textContent='Retenues du corrigé';
+    $('moduleName').textContent='Addition décimale';
+    $('moduleDescription').textContent='Nombres décimaux alignés sur la virgule';
+  }else if(mode==='decimalSubtraction'){
+    $('carryLabel').textContent='générer des soustractions décimales';
+    $('styleTitle').textContent='Emprunts du corrigé';
+    $('moduleName').textContent='Soustraction décimale';
+    $('moduleDescription').textContent='Nombres décimaux alignés sur la virgule';
+  }else if(mode==='multiplication'){
+    $('carryLabel').textContent='afficher les retenues de multiplication';
+    $('styleTitle').textContent='Retenues du corrigé';
+    $('moduleName').textContent='Multiplication posée';
+    $('moduleDescription').textContent='Produits intermédiaires et retenues';
+  }else if(mode==='decimalMultiplication'){
+    $('carryLabel').textContent='générer des multiplications décimales avec retenues';
+    $('styleTitle').textContent='Présentation du corrigé';
+    $('moduleName').textContent='Multiplication décimale';
+    $('moduleDescription').textContent='Nombre décimal multiplié par un entier';
+  }else if(mode==='decimalDivision'){
+    $('carryLabel').textContent='générer des divisions décimales avec étapes';
+    $('styleTitle').textContent='Présentation du corrigé';
+    $('moduleName').textContent='Division décimale';
+    $('moduleDescription').textContent='Dividende décimal et diviseur entier ou décimal';
+  }else if(mode==='quotientDecimal'){
+    $('carryLabel').textContent='poursuivre la division après la virgule';
+    $('styleTitle').textContent='Présentation du corrigé';
+    $('moduleName').textContent='Quotient décimal';
+    $('moduleDescription').textContent='Dividende entier, quotient obtenu en ajoutant des zéros';
+  }else if(mode==='euclideanDivision'){
+    $('carryLabel').textContent='générer des divisions avec quotient et reste';
+    $('styleTitle').textContent='Présentation du corrigé';
+    $('moduleName').textContent='Division euclidienne';
+    $('moduleDescription').textContent='Trouver le quotient et le reste';
+  }else if(mode==='mixed'){
+    $('carryLabel').textContent='utiliser des calculs avec retenues lorsque nécessaire';
+    $('styleTitle').textContent='Présentation des corrigés';
+    $('moduleName').textContent='Fiche mixte';
+    $('moduleDescription').textContent='Mélanger librement plusieurs types de calculs';
+  }else{
+    $('carryLabel').textContent='générer des divisions avec étapes';
+    $('styleTitle').textContent='Présentation du corrigé';
+    $('moduleName').textContent='Division posée (entiers)';
+    $('moduleDescription').textContent='Dividende entier, diviseur entier, avec ou sans reste';
+  }
+
+  $('subHelp').hidden=!['subtraction','decimalSubtraction'].includes(mode);
+  $('multHelp').hidden=mode!=='multiplication';
+  $('divisionHelp').hidden=!['division','quotientDecimal','euclideanDivision'].includes(mode);
+  $('multCarryPlacement').hidden=mode!=='multiplication';
+
+  const titles={
+    addition:'Additions posées',
+    subtraction:'Soustractions posées',
+    decimalAddition:'Additions décimales',
+    decimalSubtraction:'Soustractions décimales',
+    multiplication:'Multiplications posées',
+    decimalMultiplication:'Multiplications décimales',
+    division:'Divisions posées — nombres entiers',
+    decimalDivision:'Divisions décimales',
+    quotientDecimal:'Divisions — quotient décimal',
+    euclideanDivision:'Divisions euclidiennes',
+    mixed:'Fiche mixte — calculs posés'
+  };
+  const title=titles[mode] || 'Calculs posés';
+  $('studentTitle').textContent=title;
+  $('correctionTitle').textContent=title;
+  generateAll();
+}
+function showSheet(which){
+  const student=which==='student';
+  $('studentSheet').classList.toggle('hidden',!student);$('correctionSheet').classList.toggle('hidden',student);
+  $('studentTab').classList.toggle('active',student);$('correctionTab').classList.toggle('active',!student);
+}
+
+$('additionChoice').onclick=()=>setMode('addition');
+$('subtractionChoice').onclick=()=>setMode('subtraction');
+$('decimalAdditionChoice').onclick=()=>setMode('decimalAddition');
+$('decimalSubtractionChoice').onclick=()=>setMode('decimalSubtraction');
+$('multiplicationChoice').onclick=()=>setMode('multiplication');
+$('divisionChoice').onclick=()=>setMode('division');
+appearanceIds.forEach(id=>$(id).addEventListener('change',applyAppearance));
+$('saveModel').onclick=saveCurrentModel;$('deleteModel').onclick=deleteCurrentModel;$('savedModels').onchange=e=>{if(e.target.value){$('modelName').value=e.target.value;loadModel(e.target.value)}};
+loadAppearance();refreshModels();
+
+
+// ===== Univers Nombres : Lire / écrire =====
+let numberType='read';
+let numberCount=8;
+let numberExercises=[];
+const numberLevelRanges={cp:[0,99],ce1:[0,999],ce2:[0,99999],cm1:[0,999999],cm2:[0,999999999]};
+const unitsWords=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
+function underHundred(n){
+  if(n<17)return unitsWords[n];
+  if(n<20)return 'dix-'+unitsWords[n-10];
+  if(n<70){
+    const tens=['','','vingt','trente','quarante','cinquante','soixante'][Math.floor(n/10)];
+    const u=n%10;
+    if(!u)return tens;
+    return tens+(u===1?'-et-un':'-'+unitsWords[u]);
+  }
+  if(n<80){
+    const r=n-60;
+    return 'soixante-'+(r===11?'et-onze':underHundred(r));
+  }
+  const r=n-80;
+  if(!r)return 'quatre-vingts';
+  return 'quatre-vingt-'+underHundred(r);
+}
+function underThousand(n){
+  if(n<100)return underHundred(n);
+  const h=Math.floor(n/100),r=n%100;
+  let out=h===1?'cent':unitsWords[h]+'-cent';
+  if(!r)return out+(h>1?'s':'');
+  return out+'-'+underHundred(r);
+}
+function frenchNumber(n){
+  n=Math.trunc(Number(n));
+  if(n===0)return 'zéro';
+  if(n<0)return 'moins-'+frenchNumber(-n);
+  const parts=[];
+  const millions=Math.floor(n/1000000); n%=1000000;
+  const thousands=Math.floor(n/1000); n%=1000;
+  if(millions)parts.push((millions===1?'un':underThousand(millions))+'-million'+(millions>1?'s':''));
+  if(thousands)parts.push(thousands===1?'mille':underThousand(thousands)+'-mille');
+  if(n)parts.push(underThousand(n));
+  return parts.join('-');
+}
+function formatInteger(n){return Number(n).toLocaleString('fr-FR').replace(/\u202f/g,' ')}
+function secureNumberRange(){
+  let min=Math.max(0,Math.min(999999999,Math.trunc(Number($('numberMin').value)||0)));
+  let max=Math.max(0,Math.min(999999999,Math.trunc(Number($('numberMax').value)||0)));
+  if(min>max)[min,max]=[max,min];
+  $('numberMin').value=min;$('numberMax').value=max;
+  return [min,max];
+}
+function updateNumberSummary(){
+  const [min,max]=secureNumberRange();
+  const label=numberType==='read'?'chiffres → lettres':numberType==='write'?'lettres → chiffres':'exercices mélangés';
+  $('numberSummary').textContent=`${numberCount} exercices • de ${formatInteger(min)} à ${formatInteger(max)} • ${label}`;
+}
+function pickNumber(min,max,used){
+  const span=max-min+1;
+  if(span<=0)return min;
+  let n=min+Math.floor(Math.random()*span),tries=0;
+  while($('numberNoDuplicates').checked&&used.has(n)&&tries<200){n=min+Math.floor(Math.random()*span);tries++}
+  return n;
+}
+function generateNumbers(){
+  const [min,max]=secureNumberRange();
+  const used=new Set();numberExercises=[];
+  for(let i=0;i<numberCount;i++){
+    const value=pickNumber(min,max,used);used.add(value);
+    const direction=numberType==='mixed'?(i%2===0?'read':'write'):numberType;
+    numberExercises.push({value,direction});
+  }
+  if(numberType==='mixed')numberExercises.sort(()=>Math.random()-.5);
+  updateNumberSummary();renderNumbers();
+}
+function numberInstruction(){
+  if(numberType==='read')return 'Consigne : écris chaque nombre en lettres.';
+  if(numberType==='write')return 'Consigne : écris chaque nombre en chiffres.';
+  return 'Consigne : écris chaque nombre dans la forme demandée.';
+}
+function numberExerciseHTML(ex,index,corrected){
+  const words=frenchNumber(ex.value),digits=formatInteger(ex.value);
+  const read=ex.direction==='read';
+  const prompt=numberType==='mixed'?(read?'Écris ce nombre en lettres.':'Écris ce nombre en chiffres.') : '';
+  const given=read?`<div class="number-given-digits">${digits}</div>`:`<div class="number-given-words">${words}</div>`;
+  const lines=read?2:1;
+  const answer=corrected
+    ?`<div class="number-answer ${read?'':'digits'}">${read?words:digits}</div>`
+    :`<div class="number-answer-lines">${Array.from({length:lines},()=>'<div class="number-answer-line"></div>').join('')}</div>`;
+  return `<div class="number-exercise"><div class="badge">${index+1}</div>${prompt?`<div class="number-prompt">${prompt}</div>`:''}${given}${answer}</div>`;
+}
+function numberPages(cards){return `<div class="number-print-page">${cards.join('')}</div>`}
+function renderNumbers(){
+  const instruction=numberInstruction();
+  $('numbersStudentInstruction').textContent=instruction;
+  $('numbersCorrectionInstruction').textContent=instruction;
+  $('numbersStudentGrid').innerHTML=numberPages(numberExercises.map((x,i)=>numberExerciseHTML(x,i,false)));
+  $('numbersCorrectionGrid').innerHTML=numberPages(numberExercises.map((x,i)=>numberExerciseHTML(x,i,true)));
+}
+function showNumbersSheet(which){
+  const student=which==='student';
+  $('numbersStudentSheet').classList.toggle('hidden',!student);$('numbersCorrectionSheet').classList.toggle('hidden',student);
+  $('numbersStudentTab').classList.toggle('active',student);$('numbersCorrectionTab').classList.toggle('active',!student);
+}
+function showNumbers(){
+  document.body.classList.remove('home-active');document.body.classList.add('numbers-active');
+  $('homePage').classList.add('hidden');$('generatorApp').classList.add('hidden');$('numbersApp').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});generateNumbers();
+}
+document.querySelectorAll('.number-type').forEach(btn=>btn.addEventListener('click',()=>{
+  numberType=btn.dataset.numberType;document.querySelectorAll('.number-type').forEach(x=>x.classList.toggle('active',x===btn));updateNumberSummary();generateNumbers();
+}));
+document.querySelectorAll('.number-count').forEach(btn=>btn.addEventListener('click',()=>{
+  numberCount=Number(btn.dataset.count);document.querySelectorAll('.number-count').forEach(x=>x.classList.toggle('active',x===btn));updateNumberSummary();generateNumbers();
+}));
+document.querySelectorAll('.level-choice').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.level-choice').forEach(x=>x.classList.toggle('active',x===btn));
+  if(btn.dataset.level!=='custom'){$('numberMin').value=numberLevelRanges[btn.dataset.level][0];$('numberMax').value=numberLevelRanges[btn.dataset.level][1]}
+  generateNumbers();
+}));
+['numberMin','numberMax','numberNoDuplicates'].forEach(id=>$(id).addEventListener('change',()=>{
+  document.querySelectorAll('.level-choice').forEach(x=>x.classList.toggle('active',x.dataset.level==='custom'));
+  generateNumbers();
+}));
+$('generateNumbers').onclick=generateNumbers;
+$('numbersStudentTab').onclick=()=>showNumbersSheet('student');
+$('numbersCorrectionTab').onclick=()=>showNumbersSheet('correction');
+$('backNumbersModules').onclick=showHome;
+
+function showHome(){
+  document.body.classList.add('home-active');
+  document.body.classList.remove('numbers-active');
+  $('homePage').classList.remove('hidden');
+  $('generatorApp').classList.add('hidden');
+  $('numbersApp').classList.add('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showGenerator(){
+  document.body.classList.remove('home-active');
+  document.body.classList.remove('numbers-active');
+  $('homePage').classList.add('hidden');
+  $('numbersApp').classList.add('hidden');
+  $('generatorApp').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('homeNav').onclick=showHome;
+$('backModules').onclick=showHome;
+document.querySelectorAll('.universe-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    if(card.dataset.universe==='calculs'){
+      showGenerator();
+      return;
+    }
+    if(card.dataset.universe==='nombres'){
+      showNumbers();
+      return;
+    }
+    const toast=$('comingSoon');
+    toast.textContent=`L’univers « ${card.querySelector('h3').textContent} » arrive bientôt ✨`;
+    toast.classList.add('show');
+    clearTimeout(window.__soonTimer);
+    window.__soonTimer=setTimeout(()=>toast.classList.remove('show'),2400);
+  });
+});
+
+showHome();
+$('decimalMultiplicationChoice').onclick=()=>setMode('decimalMultiplication');
+$('decimalDivisionChoice').onclick=()=>setMode('decimalDivision');
+$('quotientDecimalChoice').onclick=()=>setMode('quotientDecimal');
+$('euclideanDivisionChoice').onclick=()=>setMode('euclideanDivision');
+$('mixedChoice').onclick=()=>setMode('mixed');
+$('selectAllMixed').onclick=()=>{document.querySelectorAll('input[name="mixedOperation"]').forEach(x=>x.checked=true);generateAll()};
+$('clearAllMixed').onclick=()=>{document.querySelectorAll('input[name="mixedOperation"]').forEach(x=>x.checked=false);generateAll()};
+document.querySelectorAll('input[name="mixedOperation"]').forEach(x=>x.addEventListener('change',generateAll));
+
+$('decimalDivisorType').onchange=()=>{
+  $('decimalDivisorPlacesField').hidden=$('decimalDivisorType').value!=='decimal';
+  generateAll();
+};
+
+$('studentTab').onclick=()=>showSheet('student');
+$('correctionTab').onclick=()=>showSheet('correction');
+$('generate').onclick=generateAll;
+['terms','digits','decimalArithmeticPlaces','decimalArithmeticTerms','multiplierDigits','decimalPlaces','decimalMultiplierDigits','showDecimalMethod','decimalDividendPlaces','decimalDivisorType','decimalDivisorDigits','decimalDivisorPlaces','decimalQuotientPlaces','showDecimalDivisionTransform','showDecimalDivisionCheck','quotientDivisorDigits','quotientDecimalPlaces','showAddedZeros','euclideanDivisorDigits','showEuclideanEquation','divisorDigits','allowRemainder','showDivisionCheck','carryPlacement','showAdditionCarries','count','withCarry'].forEach(id=>$(id).addEventListener('change',generateAll));
+document.querySelectorAll('.style-option').forEach(label=>{
+  label.addEventListener('click',()=>{
+    document.querySelectorAll('.style-option').forEach(x=>x.classList.remove('active'));
+    label.classList.add('active');render();
+  });
+});
+setMode('division');
+</script>
+</body>
+</html>
